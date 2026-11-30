@@ -1,0 +1,519 @@
+/* The tracker look.
+ *
+ * Tomorrow Night Bright is the console's default palette, on a pure black
+ * ground. Polyterm is the petcore palette: black, monospace, the note,
+ * instrument, volume and effect colours Tracker CE draws.
+ * Loaded after style.css, whose tokens it re-colours rather than replaces.
+ */
+
+:root {
+    --bg-primary: #000000;
+    --bg-secondary: #0d0d0d;
+    --bg-tertiary: #1c1c1c;
+    --accent: #b9ca4a;
+    --accent-dim: #7d8a2f;
+    --text-primary: #eaeaea;
+    --text-secondary: #a0a0a0;
+    --border: #2a2a2a;
+    --blue: #7aa6da;
+    --green: #b9ca4a;
+    --shadow: rgba(185, 202, 74, 0.25);
+    --tk-empty: #424242;
+    --tk-note: #70c0b1;
+    --tk-inst: #e7c547;
+    --tk-vol: #7aa6da;
+    --tk-fx: #a16a94;
+    --tk-banner: #000000;
+    --tk-scene: #000000;
+    --tk-head: #0a0a0a;
+    --tk-head-line: #2a2a2a;
+    --tk-gutter: #6a6a6a;
+    --tk-line: #1a1a1a;
+    --tk-beat: #2a2a2a;
+    --tk-hover: #141414;
+    --tk-now: #20260f;
+    --tk-cur: #161b0b;
+    --tk-key-line: #262626;
+    --tk-key: #c7c7c7;
+    --tk-cell-hover: #161616;
+    --tk-cell-sel: #222a13;
+    --tk-foot: #0a0a0a;
+    --tk-foot-line: #262626;
+    --tk-foot-label: #6a6a6a;
+    --tk-scroll-thumb: #3a3a3a;
+    --tk-scroll-track: #000000;
+}
+
+/* Polyterm, the petcore palette. */
+:root[data-theme="polyterm"] {
+    --bg-primary: #000000;
+    --bg-secondary: #0d0d0d;
+    --bg-tertiary: #1c1c1c;
+    --accent: #00c000;
+    --accent-dim: #007a00;
+    --text-primary: #e0e0e0;
+    --text-secondary: #999999;
+    --border: #262626;
+    --blue: #4a9eff;
+    --green: #00ff66;
+    --shadow: rgba(0, 192, 0, 0.25);
+    --tk-empty: #2e2e2e;
+    --tk-note: #4fd6e8;
+    --tk-inst: #e0d040;
+    --tk-vol: #5a9dff;
+    --tk-fx: #c46bd6;
+    --tk-banner: #0b0b0b;
+    --tk-scene: #050505;
+    --tk-head: #0a0a0a;
+    --tk-head-line: #222222;
+    --tk-gutter: #555555;
+    --tk-line: #0e0e0e;
+    --tk-beat: #1e1e1e;
+    --tk-hover: #0b0b0b;
+    --tk-now: #0b200b;
+    --tk-cur: #081608;
+    --tk-key-line: #1c1c1c;
+    --tk-key: #b8b8b8;
+    --tk-cell-hover: #0f0f0f;
+    --tk-cell-sel: #062006;
+    --tk-foot: #080808;
+    --tk-foot-line: #1f1f1f;
+    --tk-foot-label: #666666;
+    --tk-scroll-thumb: #2f2f2f;
+    --tk-scroll-track: #0a0a0a;
+}
+
+/* Regroove, built around its accent red. */
+:root[data-theme="regroove"] {
+    --bg-primary: #000000;
+    --bg-secondary: #0d0d0d;
+    --bg-tertiary: #1c1c1c;
+    --accent: #cf1a37;
+    --accent-dim: #8f1026;
+    --text-primary: #eaeaea;
+    --text-secondary: #a0a0a0;
+    --border: #2a2a2a;
+    --blue: #7aa6da;
+    --green: #cf1a37;
+    --shadow: rgba(207, 26, 55, 0.25);
+    --tk-empty: #424242;
+    --tk-note: #70c0b1;
+    --tk-inst: #e7c547;
+    --tk-vol: #7aa6da;
+    --tk-fx: #a16a94;
+    --tk-banner: #000000;
+    --tk-scene: #000000;
+    --tk-head: #0a0a0a;
+    --tk-head-line: #2a2a2a;
+    --tk-gutter: #6a6a6a;
+    --tk-line: #1a1a1a;
+    --tk-beat: #2a2a2a;
+    --tk-hover: #141414;
+    --tk-now: #2a0a10;
+    --tk-cur: #1d070b;
+    --tk-key-line: #262626;
+    --tk-key: #c7c7c7;
+    --tk-cell-hover: #161616;
+    --tk-cell-sel: #2a0d13;
+    --tk-foot: #0a0a0a;
+    --tk-foot-line: #262626;
+    --tk-foot-label: #6a6a6a;
+    --tk-scroll-thumb: #3a3a3a;
+    --tk-scroll-track: #000000;
+}
+
+body {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas,
+        "Liberation Mono", monospace;
+}
+
+.top-banner {
+    background: var(--tk-banner);
+    border-bottom: 2px solid var(--accent-dim);
+    box-shadow: none;
+}
+
+.banner-title {
+    color: var(--text-primary);
+}
+
+button, select, input[type="number"] {
+    font-family: inherit;
+}
+
+/* A grid item's automatic minimum is its content, and the pattern view inside
+   one is wider than a phone: without this the whole page grows instead of the
+   pattern scrolling in its own box. */
+.container > * {
+    min-width: 0;
+}
+
+/* The tracker scene: the transport, the pattern and the pattern's values. */
+.tracker-scene {
+    background: var(--tk-scene);
+    padding: 14px;
+}
+
+.tracker-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.tracker-bar button {
+    flex: 1;
+    padding: 8px 12px;
+}
+
+.tracker-bar button#play {
+    color: var(--green);
+}
+
+/* The fullscreen switch: an icon rather than a word, so it does not take a
+   sixth share of the transport. */
+.tracker-bar .icon-btn {
+    flex: 0 0 auto;
+}
+
+/* The scene fills the screen: the pattern takes the height left between the
+   transport and the footer, and its text grows with the screen rather than
+   leaving the rows in a third of the box. The main view does the same within
+   the window under the banner. */
+#scene-main {
+    height: calc(100vh - 48px);
+}
+
+#scene-main .container {
+    height: 100%;
+    max-width: none;
+    padding: 0;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.tracker-scene:fullscreen,
+#scene-main .tracker-scene {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.tracker-scene:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    padding: 10px;
+    border: 0;
+    border-radius: 0;
+    background: var(--bg-primary);
+}
+
+.tracker-scene:fullscreen .tracker,
+#scene-main .tracker-scene .tracker {
+    flex: 1;
+    min-height: 0;
+    overflow-y: hidden;
+}
+
+.tracker-scene:fullscreen .tracker {
+    font-size: clamp(13px, 2.9vh, 34px);
+}
+
+/* The banner and the fixed rows take a share of the window, so the text in
+   the main view is sized from the height left, not the whole screen. */
+#scene-main .tracker-scene:not(:fullscreen) .tracker {
+    font-size: clamp(13px, calc(3.8vh - 10px), 34px);
+}
+
+/* The sixteen lines share the height, each cell centred in its line. The
+   row gutter and the columns grow with the text. */
+.tracker-scene:fullscreen .tracker-inner,
+#scene-main .tracker-scene .tracker-inner {
+    display: flex;
+    flex-direction: column;
+    min-width: calc(31em + 150px);
+    height: 100%;
+}
+
+.tracker-scene:fullscreen .tracker-head,
+.tracker-scene:fullscreen .tracker-line,
+#scene-main .tracker-scene .tracker-head,
+#scene-main .tracker-scene .tracker-line {
+    grid-template-columns: 5ch repeat(4, minmax(0, 1fr));
+}
+
+.tracker-scene:fullscreen .tracker-head,
+#scene-main .tracker-scene .tracker-head {
+    flex: 0 0 auto;
+}
+
+.tracker-scene:fullscreen .tracker-line,
+#scene-main .tracker-scene .tracker-line {
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+.tracker-scene:fullscreen .tracker-num,
+#scene-main .tracker-scene .tracker-num {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.tracker-scene:fullscreen .mini,
+#scene-main .tracker-scene .mini {
+    font-size: 0.55em;
+    padding: 0.15em 0.4em;
+}
+
+.tracker-scene:fullscreen .tracker-foot .status-item,
+#scene-main .tracker-scene .tracker-foot .status-item {
+    font-size: clamp(10px, 1.2vh, 14px);
+}
+
+.tracker-scene:fullscreen .tracker-foot .status-item span,
+#scene-main .tracker-scene .tracker-foot .status-item span {
+    font-size: clamp(16px, 2.2vh, 26px);
+}
+
+/* A screen too short for sixteen lines scrolls the pattern rather than
+   squeezing the lines under their text. */
+@media (max-height: 560px) {
+    .tracker-scene:fullscreen .tracker,
+    #scene-main .tracker-scene .tracker {
+        overflow-y: auto;
+    }
+
+    .tracker-scene:fullscreen .tracker-line,
+    #scene-main .tracker-scene .tracker-line {
+        min-height: 1.2em;
+    }
+}
+
+/* The pattern itself. Four tracks across, one line a row. */
+.tracker {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--tk-scroll-thumb) var(--tk-scroll-track);
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--tk-empty);
+}
+
+.tracker-inner {
+    min-width: 620px;
+}
+
+.tracker-head, .tracker-line {
+    display: grid;
+    grid-template-columns: 44px repeat(4, minmax(0, 1fr));
+}
+
+.tracker-head {
+    background: var(--tk-head);
+    border-bottom: 1px solid var(--tk-head-line);
+}
+
+.tracker-num {
+    text-align: right;
+    padding: 0 10px;
+    color: var(--tk-gutter);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.tracker-num:hover {
+    color: var(--green);
+}
+
+/* A line keeps a line's height whether it is black or filled, so the window
+   is the same sixteen lines tall at every row and the active line stays in
+   place. The height is set, not a minimum, because the fields' text measures
+   a fraction more than the empty line and would move the lines on a load. */
+.tracker-line {
+    height: 1.55em;
+    border-top: 1px solid var(--tk-line);
+}
+
+.tracker-line.beat {
+    border-top-color: var(--tk-beat);
+}
+
+.tracker-line:hover {
+    background: var(--tk-hover);
+}
+
+.tracker-line.now {
+    background: var(--tk-now);
+}
+
+.tracker-line.now .tracker-num {
+    color: var(--green);
+}
+
+.tracker-line.cur {
+    background: var(--tk-cur);
+}
+
+.tracker-num.sel {
+    color: var(--green);
+}
+
+.tracker-line.off {
+    border-top-color: transparent;
+}
+
+.tracker-line.off:hover {
+    background: none;
+}
+
+.tracker-line.off .tracker-num {
+    cursor: default;
+}
+
+.tracker-line.off .tk-cell {
+    border-left-color: transparent;
+    cursor: default;
+}
+
+.tracker-line.off .tk-cell:hover {
+    background: none;
+}
+
+.tracker-key {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-left: 1px solid var(--tk-key-line);
+    color: var(--tk-key);
+    min-width: 0;
+}
+
+.tracker-key .name {
+    flex: 1;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    letter-spacing: 1px;
+}
+
+.tracker-key.muted .name {
+    opacity: 0.35;
+    text-decoration: line-through;
+}
+
+.tracker-key.soloed .name {
+    color: var(--green);
+}
+
+/* One cell holds four fields: note, instrument, volume, effect. */
+.tk-cell {
+    display: grid;
+    grid-template-columns: 4ch 2ch 4ch 3ch;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+    padding: 0 10px;
+    border: 0;
+    border-left: 1px solid var(--tk-key-line);
+    border-radius: 0;
+    background: none;
+    color: var(--tk-empty);
+    font: inherit;
+    text-align: left;
+    text-transform: none;
+    letter-spacing: 0;
+    cursor: pointer;
+}
+
+.tk-cell:hover {
+    background: var(--tk-cell-hover);
+}
+
+.tk-cell.sel {
+    outline: 1px solid var(--green);
+    outline-offset: -1px;
+    background: var(--tk-cell-sel);
+}
+
+.tk-cell .note.lit {
+    color: var(--tk-note);
+}
+
+.tk-cell .inst.lit {
+    color: var(--tk-inst);
+}
+
+/* EDIT mode: the field a Ctrl+Up/Down writes is boxed, so the two fields of
+   the selected cell are told apart before the key is pressed. */
+.tk-cell.edit-note .note {
+    outline: 1px solid var(--tk-note);
+    outline-offset: 1px;
+}
+
+.tk-cell.edit-inst .inst {
+    outline: 1px solid var(--tk-inst);
+    outline-offset: 1px;
+}
+
+.tk-cell .vol.lit {
+    color: var(--tk-vol);
+}
+
+.tk-cell .fx.lit {
+    color: var(--tk-fx);
+}
+
+/* The footer: the pattern's values as the boxes along the bottom of the
+   Tracker's screen. */
+.tracker-foot {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.tracker-foot .status-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 5px 9px;
+    background: var(--tk-foot);
+    border: 1px solid var(--tk-foot-line);
+    border-bottom: 2px solid var(--accent-dim);
+    color: var(--tk-foot-label);
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.tracker-foot .status-item span {
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+@media (max-width: 640px) {
+    /* The transport's five buttons are a grid rather than one row that
+       overflows: flex-basis 0 would keep them all on a line wider than the
+       page and never wrap. */
+    .tracker-bar {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .tracker-bar button {
+        flex: none;
+        min-width: 0;
+    }
+
+    .tracker-foot {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}

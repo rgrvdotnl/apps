@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Polyend Tracker player, local or on a replayer device">
+<meta name="theme-color" content="#CF1A37">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PT Player">
+<title>PT Player</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192x192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="console/tracker.css">
+</head>
+<body>
+<header class="top-banner">
+  <button class="hamburger" id="menu-btn" type="button"
+          aria-controls="menu" aria-expanded="false"
+          aria-label="Open the navigation"
+          title="Open the navigation">&#9776;</button>
+  <span class="banner-title">PT Player</span>
+  <div class="connection-indicator" id="indicator">
+    <span class="indicator-dot"></span>
+    <span class="indicator-text" id="indicatorText">no engine</span>
+  </div>
+</header>
+
+<div class="scene active" id="scene-main">
+<main class="container">
+  <section class="section wide tracker-scene" id="tracker"></section>
+</main>
+</div>
+
+<!-- The Config view: the devices the page can drive, reached from the
+     navigation. The panel keeps running when the view is away. -->
+<div class="scene" id="scene-config">
+<div class="container">
+  <section class="section">
+    <div class="section-title">Console</div>
+    <div class="button-row">
+      <select id="theme">
+        <option value="polyterm">Polyterm</option>
+        <option value="tomorrow-night-bright">Tomorrow Night Bright</option>
+        <option value="regroove">Regroove</option>
+      </select>
+    </div>
+  </section>
+  <section class="section">
+    <div class="section-title">MIDI out</div>
+    <div class="button-row">
+      <button id="midiConnect" title="List the MIDI outputs">Connect</button>
+    </div>
+    <div class="button-row">
+      <select id="midiOuts">
+        <option value="-1">No output</option>
+      </select>
+    </div>
+    <div class="status">
+      <div class="status-item">Output <span id="midiStatus">none</span></div>
+    </div>
+  </section>
+</div>
+</div>
+
+<!-- The Debug view: the engine, the song and the log, reached from the
+     navigation. It is the same page; nothing is fetched when the view
+     changes and the log keeps filling while it is away. -->
+<div class="scene" id="scene-debug">
+<div class="debug-wrap">
+
+  <div class="status-line">
+    <span class="indicator-dot" id="debugDot"></span>
+    <span id="debugEngine">not started</span>
+    <span>rate <b id="debugRate">&ndash;</b></span>
+    <span>loads <b id="debugLoads">0</b></span>
+    <span>song <b id="debugSong">&ndash;</b></span>
+  </div>
+
+  <section class="section">
+    <div class="section-title">State</div>
+    <div class="status">
+      <div class="status-item">Transport <span id="debugPlaying">&ndash;</span></div>
+      <div class="status-item">Order <span id="debugOrder">&ndash;</span></div>
+      <div class="status-item">Pattern <span id="debugPattern">&ndash;</span></div>
+      <div class="status-item">Row <span id="debugRow">&ndash;</span></div>
+      <div class="status-item">Tempo <span id="debugBpm">&ndash;</span></div>
+    </div>
+    <div class="button-row" style="margin-top:12px">
+      <button id="debugSync">Resync</button>
+      <button id="debugClear">Clear log</button>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title">Events <span class="hint" id="wire-count">0 lines</span></div>
+    <div class="lcd-history" id="events"></div>
+  </section>
+
+</div>
+</div>
+
+<!-- The load dialog: the workspace and its song list, out of the instrument's
+     surface so the pattern view has the view to itself. -->
+<div class="modal-overlay" id="load-overlay"></div>
+<div class="modal" id="load-modal" role="dialog" aria-modal="true"
+     aria-labelledby="load-title" aria-hidden="true">
+  <div class="modal-header">
+    <h2 id="load-title">Load</h2>
+    <button class="menu-close" id="load-close" type="button"
+            aria-label="Close the load dialog">&times;</button>
+  </div>
+  <div class="modal-body">
+    <section class="section">
+      <div class="section-title">Source</div>
+      <div class="button-row source-tabs">
+        <button id="source-local" class="source-tab active" type="button"
+                title="Play a folder in this browser">Local folder</button>
+        <button id="source-remote" class="source-tab" type="button"
+                title="Control a petcore device over WebMIDI">Remote device</button>
+      </div>
+    </section>
+
+    <div class="source-panes">
+      <section class="section" id="pane-local">
+        <div class="section-title">Workspace</div>
+        <div class="button-row">
+          <button id="open">Open folder</button>
+        </div>
+        <div class="status">
+          <div class="status-item">Folder <span id="folder">none</span></div>
+        </div>
+        <input id="picker" type="file" webkitdirectory multiple hidden>
+      </section>
+
+      <section class="section" id="pane-remote" hidden>
+        <div class="section-title">Device</div>
+        <div class="button-row">
+          <select id="remotePorts" aria-label="MIDI output">
+            <option value="">Select a MIDI output</option>
+          </select>
+          <button id="remoteConnect" type="button">Connect</button>
+        </div>
+        <div class="status">
+          <div class="status-item">Port <span id="remoteStatus">not connected</span></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="section">
+      <div class="section-title">Songs</div>
+      <div class="status">
+        <div class="status-item">Songs <span id="songCount">&ndash;</span></div>
+      </div>
+      <div class="button-row">
+        <select id="songs">
+          <option value="">Open a folder to list the songs</option>
+        </select>
+        <button id="load">Load</button>
+      </div>
+      <div class="status">
+        <div class="status-item">Loaded <span id="loaded">&ndash;</span></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- The about dialog: what the page is, from the navigation. -->
+<div class="modal-overlay" id="about-overlay"></div>
+<div class="modal" id="about-modal" role="dialog" aria-modal="true"
+     aria-labelledby="about-title" aria-hidden="true">
+  <div class="modal-header">
+    <h2 id="about-title">About PT PLAYER</h2>
+    <button class="menu-close" id="about-close" type="button"
+            aria-label="Close the about dialog">&times;</button>
+  </div>
+  <div class="modal-body">
+    <p>Polyend Tracker player, local or on a replayer device</p>
+    <p>
+      Local: petcore, WebAssembly and an AudioWorklet, with a folder as the
+      workspace. Remote: the pet_remote SysEx wire over WebMIDI, driving a
+      petcore-pico, a drumlogue unit or a petcore-daemon port. The Akai Fire
+      can drive the local engine or be tunneled to the remote device.
+    </p>
+    <p style="margin-top: 20px; font-size: 0.9em; color: #999;">
+      Created by Gerard Braad &lt;me@gbraad.nl&gt;
+    </p>
+  </div>
+</div>
+
+<div class="menu-overlay" id="menu-overlay"></div>
+<nav class="menu-panel" id="menu" aria-label="Views" aria-hidden="true">
+  <button class="menu-close" id="menu-close" type="button"
+          aria-label="Close the navigation">&times;</button>
+  <div class="menu-items">
+    <button class="nav-item" id="load-open" type="button">Load</button>
+    <button class="nav-item active" data-scene="main" type="button">Main</button>
+    <button class="nav-item" data-scene="config" type="button">Config</button>
+    <button class="nav-item" data-scene="debug" type="button">Debug</button>
+    <button class="nav-item" id="about-open" type="button">About</button>
+  </div>
+</nav>
+
+<script src="console/fire.js"></script>
+<script src="console/tracker.js"></script>
+<script src="console/tracker_page.js"></script>
+<script src="remote.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
