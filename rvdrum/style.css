@@ -1,0 +1,206 @@
+/* RVDRUM page layout. Colours, panels, sliders and the top banner come from
+   ../replugged/style.css; this file only lays the patch editor out. */
+
+.banner-sub {
+    font-size: 0.8em;
+    color: rgba(255, 255, 255, 0.75);
+    letter-spacing: 0.5px;
+}
+
+.banner-gap {
+    flex: 1;
+}
+
+.indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.72em;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.indicator-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #777777;
+    transition: background 0.2s, box-shadow 0.2s;
+}
+
+.indicator.ready {
+    color: #e6ffe9;
+}
+
+.indicator.ready .indicator-dot {
+    background: #39ff88;
+    box-shadow: 0 0 8px rgba(57, 255, 136, 0.9);
+}
+
+.indicator.loading .indicator-dot {
+    background: #ffb347;
+    box-shadow: 0 0 8px rgba(255, 179, 71, 0.8);
+}
+
+.indicator.error {
+    color: #ffe0e0;
+}
+
+.indicator.error .indicator-dot {
+    background: #ff4d4d;
+    box-shadow: 0 0 8px rgba(255, 77, 77, 0.8);
+}
+
+.status {
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-secondary);
+    font-size: 0.82em;
+    letter-spacing: 0.3px;
+}
+
+.status:empty {
+    display: none;
+}
+
+.rvdrum-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+.panel-wide {
+    grid-column: 1 / -1;
+}
+
+/* Global, patch-level panels sit side by side above the part editor. */
+.global-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: stretch;
+}
+
+.global-row > .section {
+    flex: 1 1 300px;
+    min-width: 0;
+}
+
+.section h2 {
+    margin-bottom: 15px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    color: var(--accent);
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+.patch-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.patch-row label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.72em;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    min-width: 110px;
+}
+
+.patch-row label input[type="range"] {
+    width: 150px;
+}
+
+.patch-row .param-value {
+    font-size: 0.95em;
+}
+
+select {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 0.85em;
+    width: 100%;
+}
+
+select:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.patch-row input[type="text"] {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 0.85em;
+    width: 200px;
+}
+
+.patch-row input[type="text"]:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.preset-row {
+    align-items: flex-end;
+}
+
+.preset-row button {
+    white-space: nowrap;
+}
+
+.param-control select {
+    margin-top: 2px;
+}
+
+.trigger-button {
+    background: var(--accent);
+    border-color: var(--accent);
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.trigger-button:hover {
+    background: var(--accent-dim);
+    border-color: var(--accent-dim);
+}
+
+
+@media (max-width: 700px) {
+    .banner-sub {
+        display: none;
+    }
+
+    .rvdrum-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .patch-row label {
+        min-width: 90px;
+    }
+
+    .patch-row label input[type="range"] {
+        width: 120px;
+    }
+
+    .container {
+        padding: 12px;
+    }
+}

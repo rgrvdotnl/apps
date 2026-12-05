@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="RVDrum patch designer for the Volca Drum engine">
+    <meta name="theme-color" content="#CF1A37">
+    <title>RVDrum Patch Designer</title>
+    <link rel="stylesheet" href="../replugged/style.css">
+    <link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+    <div class="top-banner">
+        <div class="banner-title">RVDrum</div>
+        <span class="banner-sub">patch editor</span>
+        <span class="banner-gap"></span>
+        <span id="indicator" class="indicator off">
+            <span class="indicator-dot"></span>
+            <span id="indicatorLabel">OFF</span>
+        </span>
+    </div>
+
+    <div class="container">
+        <div id="status" class="status"></div>
+
+        <section class="section panel-wide">
+            <h2>Presets</h2>
+            <div class="patch-row preset-row">
+                <label>NAME
+                    <input id="presetName" type="text" placeholder="My patch" maxlength="31" autocomplete="off">
+                </label>
+            </div>
+            <div class="patch-row preset-row">
+                <label>BROWSER
+                    <select id="presetList">
+                        <option value="">(none)</option>
+                    </select>
+                </label>
+                <button id="loadPreset">LOAD</button>
+                <button id="savePreset">SAVE</button>
+                <button id="deletePreset">DELETE</button>
+            </div>
+            <div class="patch-row preset-row">
+                <label>FACTORY
+                    <select id="factoryList">
+                        <option value="">(choose)</option>
+                        <option value="kick">Kick</option>
+                        <option value="snare">Snare</option>
+                        <option value="closed_hat">Closed Hat</option>
+                        <option value="open_hat">Open Hat</option>
+                        <option value="tom">Tom</option>
+                        <option value="perc">Lead</option>
+                    </select>
+                </label>
+                <button id="loadFactory">LOAD FACTORY</button>
+            </div>
+            <div class="patch-row preset-row">
+                <button id="downloadPreset">DOWNLOAD .RVDRUM</button>
+                <button id="importPreset">IMPORT .RVDRUM</button>
+                <input id="importFile" type="file" accept=".rvdrum" hidden>
+            </div>
+        </section>
+
+        <div class="rvdrum-grid">
+            <div class="global-row panel-wide">
+                <section class="section">
+                    <h2>Play patch</h2>
+                    <div class="patch-row">
+                        <label>VELOCITY
+                            <input id="velocity" type="range" min="0.05" max="1" step="0.01" value="0.9">
+                            <span id="velocityValue" class="param-value">0.90</span>
+                        </label>
+                        <button id="triggerBtn" class="trigger-button">TRIGGER</button>
+                        <button id="allOffBtn">ALL OFF</button>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h2>Wave Guide</h2>
+                    <div class="param-control">
+                        <div class="param-label"><span>DECAY</span><span class="param-value" data-value="wgdecay">0.60</span></div>
+                        <input type="range" data-param="wgdecay" min="0" max="1" step="0.001">
+                    </div>
+                    <div class="param-control">
+                        <div class="param-label"><span>TUNE</span><span class="param-value" data-value="wgtune">0.40</span></div>
+                        <input type="range" data-param="wgtune" min="0" max="1" step="0.001">
+                    </div>
+                    <div class="param-control">
+                        <div class="param-label"><span>BODY</span><span class="param-value" data-value="wgbody">0.50</span></div>
+                        <input type="range" data-param="wgbody" min="0" max="1" step="0.001">
+                    </div>
+                </section>
+            </div>
+
+            <section class="section panel-wide">
+                <h2>Edit part / layer</h2>
+                <div class="patch-row">
+                    <label>PART
+                        <select id="partSelect">
+                            <option value="0">PART 1</option>
+                            <option value="1">PART 2</option>
+                            <option value="2">PART 3</option>
+                            <option value="3">PART 4</option>
+                            <option value="4">PART 5</option>
+                            <option value="5">PART 6</option>
+                        </select>
+                    </label>
+                    <label>LAYER
+                        <select id="layerSelect">
+                            <option value="0">A</option>
+                            <option value="1">B</option>
+                        </select>
+                    </label>
+                </div>
+            </section>
+
+            <section class="section">
+                <h2>Source</h2>
+                <div class="param-control">
+                    <div class="param-label"><span>WAVE</span></div>
+                    <select data-param="wave">
+                        <option value="0">SINE</option>
+                        <option value="1">SAW</option>
+                        <option value="2">NOISE LP</option>
+                        <option value="3">NOISE BP</option>
+                        <option value="4">NOISE HP</option>
+                    </select>
+                </div>
+                <div class="param-control">
+                    <div class="param-label"><span>MOD</span></div>
+                    <select data-param="mod">
+                        <option value="0">TRI</option>
+                        <option value="1">RAND</option>
+                        <option value="2">EXP</option>
+                    </select>
+                </div>
+                <div class="param-control">
+                    <div class="param-label"><span>ENV</span></div>
+                    <select data-param="env">
+                        <option value="0">AD</option>
+                        <option value="1">EXP</option>
+                        <option value="2">MULTI</option>
+                    </select>
+                </div>
+                <div class="param-control">
+                    <div class="param-label"><span>PITCH</span><span class="param-value" data-value="pitch">0.50</span></div>
+                    <input type="range" data-param="pitch" min="0" max="1" step="0.001">
+                </div>
+                <div class="param-control">
+                    <div class="param-label"><span>LEVEL</span><span class="param-value" data-value="level">0.80</span></div>
+                    <input type="range" data-param="level" min="0" max="1" step="0.001">
+                </div>
+                <div class="param-control">
+                    <div class="param-label"><span>MOD AMT</span><span class="param-value" data-value="modamt">0.00</span></div>
+                    <input type="range" data-param="modamt" min="0" max="1" step="0.001">
+                </div>
+                <div class="param-control">
+                    <div class="param-label"><span>MOD RATE</span><span class="param-value" data-value="modrate">0.50</span></div>
+                    <input type="range" data-param="modrate" min="0" max="1" step="0.001">
+                </div>
+            </section>
+
+            <section class="section">
+                <h2>Envelope</h2>
+                <div class="param-control">
+                    <div class="param-label"><span>ATTACK 1</span><span class="param-value" data-value="atk1">0.00</span></div>
+                    <input type="range" data-param="atk1" min="0" max="1" step="0.001">
+                </div>
+                <div class="param-control">
+                    <div class="param-label"><span>RELEASE 1</span><span class="param-value" data-value="rel1">0.50</span></div>
+                    <input type="range" data-param="rel1" min="0" max="1" step="0.001">
+                </div>
+                <div class="param-control">
+                    <div class="param-label"><span>ATTACK 2</span><span class="param-value" data-value="atk2">0.50</span></div>
+                    <input type="range" data-param="atk2" min="0" max="1" step="0.001">
+                </div>
+                <div class="param-control">
+                    <div class="param-label"><span>RELEASE 2</span><span class="param-value" data-value="rel2">0.50</span></div>
+                    <input type="range" data-param="rel2" min="0" max="1" step="0.001">
+                </div>
+            </section>
+
+            <section class="section">
+                <h2>Tone</h2>
+                <div class="param-control">
+                    <div class="param-label"><span>GAIN</span><span class="param-value" data-value="gain">0.30</span></div>
+                    <input type="range" data-param="gain" min="0" max="1" step="0.001">
+                </div>
+                <div class="param-control">
+                    <div class="param-label"><span>BITRED</span><span class="param-value" data-value="bitred">0.00</span></div>
+                    <input type="range" data-param="bitred" min="0" max="1" step="0.001">
+                </div>
+                <div class="param-control">
+                    <div class="param-label"><span>FOLD</span><span class="param-value" data-value="fold">0.00</span></div>
+                    <input type="range" data-param="fold" min="0" max="1" step="0.001">
+                </div>
+                <div class="param-control">
+                    <div class="param-label"><span>DRIVE</span><span class="param-value" data-value="drive">0.20</span></div>
+                    <input type="range" data-param="drive" min="0" max="1" step="0.001">
+                </div>
+                <div class="param-control">
+                    <div class="param-label"><span>P QUANT</span></div>
+                    <select data-param="pquant">
+                        <option value="0">OFF</option>
+                        <option value="1">ON</option>
+                    </select>
+                </div>
+            </section>
+
+            <section class="section">
+                <h2>Output</h2>
+                <div class="param-control">
+                    <div class="param-label"><span>PAN</span><span class="param-value" data-value="pan">0.50</span></div>
+                    <input type="range" data-param="pan" min="0" max="1" step="0.001">
+                </div>
+                <div class="param-control">
+                    <div class="param-label"><span>SEND</span><span class="param-value" data-value="send">0.30</span></div>
+                    <input type="range" data-param="send" min="0" max="1" step="0.001">
+                </div>
+                <div class="param-control">
+                    <div class="param-label"><span>PART LEVEL</span><span class="param-value" data-value="partlevel">0.80</span></div>
+                    <input type="range" data-param="partlevel" min="0" max="1" step="0.001">
+                </div>
+                <div class="param-control">
+                    <div class="param-label"><span>MASTER</span><span class="param-value" data-value="master">0.80</span></div>
+                    <input type="range" data-param="master" min="0" max="1" step="0.001">
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="app.js?v=12"></script>
+</body>
+</html>
