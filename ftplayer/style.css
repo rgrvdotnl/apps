@@ -1,0 +1,597 @@
+/* ============================================================
+   FT PLAYER - STYLES
+   The Regroove surface around the shared tracker console.
+   ============================================================ */
+
+:root {
+    --bg-primary: #0a0a0a;
+    --bg-secondary: #1a1a1a;
+    --bg-tertiary: #2a2a2a;
+    --accent: #CF1A37;
+    --accent-dim: #a01528;
+    --text-primary: #ffffff;
+    --text-secondary: #aaaaaa;
+    --border: #333333;
+    --blue: #0066FF;
+    --green: #00FF00;
+    --shadow: rgba(207, 26, 55, 0.3);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+}
+
+/* Top banner */
+.top-banner {
+    background: var(--accent);
+    padding: 0 20px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    position: relative;
+    z-index: 100;
+}
+
+.banner-title {
+    font-size: 1.1em;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    flex: 1;
+}
+
+.connection-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75em;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.indicator-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #666;
+}
+
+.connection-indicator.connected .indicator-dot {
+    background: var(--green);
+}
+
+.indicator-text {
+    color: #aaa;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 40vw;
+}
+
+.connection-indicator.connected .indicator-text {
+    color: var(--green);
+}
+
+/* Container */
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.section {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+}
+
+.section.wide {
+    grid-column: 1 / -1;
+}
+
+.section-title {
+    color: var(--blue);
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 5px;
+    font-weight: bold;
+}
+
+/* Controls */
+button, select, input[type="number"] {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    padding: 10px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+button:hover, select:hover, input[type="number"]:hover {
+    border-color: #4a4a4a;
+    background: #3a3a3a;
+}
+
+button:active {
+    background: var(--blue);
+}
+
+select {
+    width: 100%;
+}
+
+input[type="number"] {
+    width: 100%;
+    cursor: text;
+}
+
+.button-row {
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.button-row button,
+.button-row select {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 40px;
+}
+
+.button-row select {
+    width: auto;
+}
+
+/* Status */
+.status {
+    display: flex;
+    gap: 20px;
+    font-size: 12px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+.status-item {
+    color: #666;
+}
+
+.status-item span {
+    color: var(--blue);
+    font-weight: bold;
+}
+
+.hint {
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1.5;
+    margin-top: 12px;
+}
+
+.hint code {
+    color: var(--accent);
+}
+
+.section-title .hint {
+    margin: 0;
+    text-transform: none;
+    letter-spacing: 0;
+    color: #666;
+    float: right;
+}
+
+/* Fields */
+.field-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 15px;
+}
+
+.field-row label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+}
+
+.field-row label span {
+    color: var(--text-primary);
+    font-weight: bold;
+}
+
+/* The two track switches. Small enough to sit inside the key without turning
+   it into a row of its own. */
+.mini {
+    padding: 1px 4px;
+    font-size: 9px;
+    line-height: 1.4;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.mini.on {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+}
+
+/* The row window: sixteen of the pattern's rows at a time. */
+.row-ctl {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.row-ctl button {
+    padding: 6px 12px;
+}
+
+.row-range {
+    font-size: 12px;
+    color: var(--text-secondary);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+}
+
+.toggle input {
+    accent-color: var(--blue);
+}
+
+/* The navigation button. The instrument's surface is Main; the wire log is
+   the Debug view, reached from the navigation, so what is on screen is the
+   instrument and not a page of diagnostics around it. */
+.hamburger {
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    /* The Regroove pages draw the trigram in Arial; the monospace console
+     * body renders it visibly smaller at the same em size. */
+    font-family: Arial, sans-serif;
+    font-size: 2.1em;
+    line-height: 1;
+    letter-spacing: 0;
+    text-transform: none;
+    cursor: pointer;
+    padding: 4px 12px;
+    width: auto;
+    transition: opacity 0.2s;
+}
+
+.hamburger:hover {
+    opacity: 0.8;
+    border-color: transparent;
+    background: none;
+}
+
+.hamburger:active, .hamburger:focus {
+    background: none;
+    outline: none;
+}
+
+/* The navigation: the page is a set of views, and the hamburger opens the
+   list. The item for the view you are on is the one that is lit. */
+.menu-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.menu-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.menu-panel {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 201;
+    width: min(300px, 86vw);
+    padding: 12px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border);
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.menu-panel.open {
+    transform: translateX(0);
+    box-shadow: 2px 0 18px rgba(0, 0, 0, 0.6);
+}
+
+.menu-close {
+    align-self: flex-end;
+    padding: 0 6px;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 2em;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.menu-close:hover {
+    color: var(--text-primary);
+    background: none;
+}
+
+.menu-items {
+    flex: 1;
+    overflow-y: auto;
+    margin-top: 4px;
+}
+
+.nav-item {
+    display: block;
+    width: 100%;
+    padding: 15px 20px;
+    margin-bottom: 10px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    cursor: pointer;
+    text-align: left;
+    border-radius: 5px;
+    text-transform: uppercase;
+    transition: background 0.2s;
+}
+
+.nav-item:hover {
+    background: #3a3a3a;
+}
+
+.nav-item.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+}
+
+/* The load dialog: the workspace and its song list, opened from the
+   navigation, so the view underneath is the instrument alone. */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0, 0, 0, 0.7);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 301;
+    width: min(520px, 92vw);
+    max-height: 86vh;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+}
+
+.modal.active {
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--bg-tertiary);
+    border-bottom: 1px solid var(--border);
+    border-radius: 6px 6px 0 0;
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.modal-header .menu-close {
+    align-self: center;
+}
+
+.modal-body {
+    padding: 20px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.modal-body p {
+    margin: 10px 0;
+    line-height: 1.6;
+}
+
+.modal-body .section {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+
+.modal-body .section + .section {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+/* One view in the document at a time. The ones that are not showing are
+   display: none rather than removed, so the listeners and the log keep
+   working while you are on another view. */
+.scene {
+    display: none;
+}
+
+.scene.active {
+    display: block;
+}
+
+.debug-wrap {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.debug-wrap .section + .section {
+    margin-top: 20px;
+}
+
+.status-line {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-family: monospace;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 15px;
+}
+
+.status-line b {
+    color: var(--text-primary);
+}
+
+.status-line .indicator-dot {
+    background: #666;
+}
+
+.status-line .indicator-dot.connected {
+    background: var(--green);
+}
+
+/* The wire log: one line per frame, newest at the bottom. */
+.lcd-history {
+    max-height: 320px;
+    overflow-y: auto;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 6px 8px;
+}
+
+.lcd-history div {
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 2px 0;
+    border-bottom: 1px solid #1f1f1f;
+}
+
+.lcd-history .out {
+    color: #d8d8d8;
+}
+
+.lcd-history .in {
+    color: var(--accent);
+}
+
+.lcd-history .sys {
+    color: #666;
+}
+
+.source-tab.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+}
+
+/* Both source panes occupy the same grid cell, so showing one or the other
+   cannot change the dialog's height. The hidden pane is still laid out; it is
+   only invisible and inert. */
+.source-panes {
+    display: grid;
+    min-width: 0;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.modal-body .source-panes > .section {
+    grid-area: 1 / 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.modal-body .source-panes > .section[hidden] {
+    display: block;
+    visibility: hidden;
+}
+
+.modal-body .source-panes + .section {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+@media (max-width: 768px) {
+    .container {
+        grid-template-columns: 1fr;
+    }
+
+    .connection-indicator {
+        display: none;
+    }
+}
