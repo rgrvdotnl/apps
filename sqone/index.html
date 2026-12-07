@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regroove | SQONE - 8-step Sequencer</title>
+    <meta name="description" content="An 8-step WebMIDI sequencer driven by a nanoKONTROL2">
+    <meta name="theme-color" content="#CF1A37">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <header class="top-banner">
+        <button class="hamburger" id="menu-btn" type="button"
+                aria-controls="menu" aria-expanded="false"
+                aria-label="Open the navigation"
+                title="Open the navigation">☰</button>
+        <div class="banner-mark">Regroove</div>
+        <div class="banner-title">SQONE</div>
+        <div class="connection-indicator" id="connectionIndicator">
+            <span class="indicator-dot"></span>
+            <span class="indicator-text" id="connectionText">MIDI offline</span>
+        </div>
+    </header>
+
+    <main class="scene active" id="scene-sequencer">
+        <div class="container">
+            <section class="section section-sequencer">
+                <div class="section-head">
+                    <h2 class="section-title">Sequence</h2>
+                    <div class="section-head-actions">
+                        <button type="button" class="small-button" id="saveBtn">Save .mid</button>
+                        <button type="button" class="small-button" id="resetBtn">Reset</button>
+                    </div>
+                </div>
+
+                <div class="transport">
+                    <button type="button" class="transport-button" id="backBtn"
+                            title="Step back">⏮</button>
+                    <button type="button" class="primary" id="playBtn">▶ Play</button>
+                    <button type="button" class="transport-button" id="stopBtn"
+                            title="Stop">■ Stop</button>
+                    <button type="button" class="transport-button" id="forwardBtn"
+                            title="Step forward">⏭</button>
+                    <span class="position-readout" id="positionReadout">Step 1 · stopped</span>
+                    <span class="transport-spacer"></span>
+                    <button type="button" class="transport-button set-button" id="setBtn"
+                            title="SET">SET</button>
+                    <label class="switch">
+                        <input type="checkbox" id="loopToggle" checked>
+                        <span>Loop</span>
+                    </label>
+                </div>
+
+                <div class="step-grid" id="stepGrid"></div>
+
+                <div class="message" id="status" role="status" aria-live="polite"></div>
+            </section>
+
+            <section class="section section-roll">
+                <h2 class="section-title">Piano Roll</h2>
+
+                <div class="roll-shell">
+                    <div class="roll-labels" id="rollLabels" aria-hidden="true"></div>
+                    <div class="roll" id="roll">
+                        <div class="roll-grid" id="rollGrid" aria-hidden="true"></div>
+                        <div class="roll-notes" id="rollNotes"></div>
+                        <div class="roll-playhead" id="rollPlayhead" aria-hidden="true"></div>
+                    </div>
+                </div>
+                <div class="roll-steps" id="rollSteps" aria-hidden="true"></div>
+
+                <div class="roll-caption">
+                    <span id="rollSummary">8 steps</span>
+                </div>
+            </section>
+
+            <aside class="section section-midi">
+                <h2 class="section-title">Settings</h2>
+
+                <label class="field">
+                    <span>Input · nanoKONTROL2</span>
+                    <select id="midiInput">
+                        <option value="">Enable WebMIDI…</option>
+                    </select>
+                </label>
+
+                <label class="field">
+                    <span>Output · destination</span>
+                    <select id="midiOutput">
+                        <option value="">Enable WebMIDI…</option>
+                    </select>
+                </label>
+
+                <div class="inline-controls">
+                    <button type="button" class="small-button" id="refreshMidi">Refresh</button>
+                    <span class="midi-monitor" id="midiMonitor"></span>
+                </div>
+
+                <div class="section-divider"></div>
+
+                <div class="control-grid">
+                    <label class="field">
+                        <span>Tempo (BPM)</span>
+                        <input id="bpmInput" type="number" min="20" max="300" step="1" value="120">
+                    </label>
+                    <label class="field">
+                        <span>Step rate</span>
+                        <select id="rateSelect">
+                            <option value="16" selected>1/16</option>
+                            <option value="8">1/8</option>
+                            <option value="4">1/4</option>
+                        </select>
+                    </label>
+                    <label class="field">
+                        <span>Channel</span>
+                        <select id="channelSelect">
+                            <option value="0" selected>Ch 1</option>
+                            <option value="1">Ch 2</option>
+                            <option value="2">Ch 3</option>
+                            <option value="3">Ch 4</option>
+                            <option value="4">Ch 5</option>
+                            <option value="5">Ch 6</option>
+                            <option value="6">Ch 7</option>
+                            <option value="7">Ch 8</option>
+                            <option value="8">Ch 9</option>
+                            <option value="9">Ch 10</option>
+                            <option value="10">Ch 11</option>
+                            <option value="11">Ch 12</option>
+                            <option value="12">Ch 13</option>
+                            <option value="13">Ch 14</option>
+                            <option value="14">Ch 15</option>
+                            <option value="15">Ch 16</option>
+                        </select>
+                    </label>
+                    <div class="field readout-field">
+                        <span>Step time</span>
+                        <strong id="stepTimeReadout">125 ms</strong>
+                    </div>
+                    <label class="field field-wide">
+                        <span>Knobs / faders</span>
+                        <select id="roleSelect">
+                            <option value="knob-note" selected>Knobs → note · Faders → velocity</option>
+                            <option value="knob-velocity">Knobs → velocity · Faders → note</option>
+                        </select>
+                    </label>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <div class="scene" id="scene-help">
+        <div class="container single">
+            <section class="section">
+                <h2 class="section-title">Instructions</h2>
+
+                <div class="help-grid">
+                    <div class="help-block">
+                        <h3>Knobs and faders</h3>
+                        <p>
+                            Knobs set the notes and faders set the velocities
+                            by default. Use Knobs / faders in the MIDI panel to
+                            swap those roles. The M buttons toggle a step's gate.
+                        </p>
+                    </div>
+
+                    <div class="help-block">
+                        <h3>Note length</h3>
+                        <p>
+                            Hold SET and move a fader to set that step's length.
+                            The range is 0.1 to 8.0 steps.
+                        </p>
+                    </div>
+
+                    <div class="help-block">
+                        <h3>Transport</h3>
+                        <p>
+                            Play starts or resumes. Stop pauses in place; press
+                            it twice quickly to reset to step 1. Rewind and
+                            fast-forward move one step. Cycle toggles looping.
+                        </p>
+                        <p>
+                            Keyboard: Space plays or stops, the arrows step,
+                            Escape stops, and Shift acts as SET.
+                        </p>
+                    </div>
+
+                    <div class="help-block">
+                        <h3>Saving a clip</h3>
+                        <p>
+                            <strong>Save .mid</strong> writes one pass of the
+                            eight-step pattern as a format 0 Standard MIDI File
+                            (480 PPQN).
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section">
+                <h2 class="section-title">Mapping</h2>
+
+                <div class="mapping-table">
+                    <div><code>CC 0-7</code><span>Faders 1-8 &rarr; velocity</span></div>
+                    <div><code>CC 16-23</code><span>Knobs 1-8 &rarr; note (C2-C7)</span></div>
+                    <div><code>CC 48-55</code><span>Mute 1-8 &rarr; gate on/off</span></div>
+                    <div><code>CC 60</code><span>SET, held while moving a fader &rarr; length</span></div>
+                    <div><code>Knobs / faders</code><span>swap roles in the MIDI panel</span></div>
+                    <div><code>CC 41</code><span>Play</span></div>
+                    <div><code>CC 42</code><span>Stop; double press resets to step 1</span></div>
+                    <div><code>CC 43</code><span>Rewind &rarr; step back</span></div>
+                    <div><code>CC 44</code><span>Fast forward &rarr; step forward</span></div>
+                    <div><code>CC 46</code><span>Cycle &rarr; loop on/off</span></div>
+                </div>
+
+                <p class="tiny-print">
+                    The nanoKONTROL2 must be in CC mode. WebMIDI needs localhost
+                    or HTTPS; open the page from a local server.
+                </p>
+            </section>
+
+            <section class="section">
+                <h2 class="section-title">About</h2>
+                <p class="about-copy">
+                    SQONE is an 8-step WebMIDI sequencer. Route its output to a
+                    synth, DAW, or an rfx MIDI bridge.
+                </p>
+                <p class="tiny-print">
+                    (C) 2026, Gerard Braad. MIT licensed.
+                </p>
+            </section>
+        </div>
+    </div>
+
+    <div class="menu-overlay" id="menu-overlay"></div>
+    <nav class="menu-panel" id="menu" aria-label="Views" aria-hidden="true">
+        <button class="menu-close" id="menu-close" type="button"
+                aria-label="Close the navigation">×</button>
+        <div class="menu-items">
+            <button class="nav-item active" data-scene="sequencer" type="button">Sequencer</button>
+            <button class="nav-item" data-scene="help" type="button">Help / Map</button>
+        </div>
+    </nav>
+
+    <script src="./app.js"></script>
+</body>
+</html>
