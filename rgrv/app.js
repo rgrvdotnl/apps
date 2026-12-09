@@ -57,6 +57,7 @@
         renderStepGrid();
         populateOutputs();
         registerServiceWorker();
+        initMidiAccess({ notify: false }).catch(() => {});
 
         try {
             if (typeof createRGRV !== 'function') {
