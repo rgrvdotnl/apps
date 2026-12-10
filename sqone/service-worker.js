@@ -1,9 +1,10 @@
 /* SQONE offline cache. Every path is relative to the page root. */
-const CACHE_NAME = 'sqone-v1';
+const CACHE_NAME = 'sqone-v2';
 const urlsToCache = [
   './',
   './index.html',
   './style.css',
+  './midi-file.js',
   './app.js',
   './manifest.json',
   './favicon.svg',

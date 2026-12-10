@@ -261,6 +261,7 @@ body {
 
 .section-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
@@ -277,8 +278,18 @@ body {
 
 .section-head-actions {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 8px;
     flex-shrink: 0;
+}
+
+.section-head-actions .compact-select {
+    width: auto;
+    padding: 7px 8px;
+    font-size: 0.68em;
+    text-transform: none;
+    letter-spacing: 0;
 }
 
 /* Form basics ------------------------------------------------------------ */
@@ -431,6 +442,75 @@ button.small-button {
     text-transform: uppercase;
     letter-spacing: 0.6px;
     padding-left: 4px;
+}
+
+.bank-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.bank-tabs {
+    display: inline-flex;
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.bank-button {
+    min-width: 42px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 0;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    font-size: 0.78em;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.bank-button + .bank-button {
+    border-left: 1px solid var(--border);
+}
+
+.bank-button.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+}
+
+.bank-row .field.compact {
+    flex: 0 0 110px;
+}
+
+.transpose-field {
+    flex: 0 0 auto;
+}
+
+.transpose-group {
+    display: inline-flex;
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.transpose-button {
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 0;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    font-size: 0.72em;
+    letter-spacing: 0;
+}
+
+.transpose-button + .transpose-button {
+    border-left: 1px solid var(--border);
 }
 
 .set-button.held {
@@ -710,7 +790,7 @@ input[type="range"]::-moz-range-thumb {
         linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
     background-size:
         50% 100%,
-        12.5% 100%,
+        6.25% 100%,
         100% calc(var(--row-height) * 12),
         100% var(--row-height);
 }
@@ -758,7 +838,7 @@ input[type="range"]::-moz-range-thumb {
     top: 0;
     bottom: 0;
     left: 0;
-    width: 12.5%;
+    width: 6.25%;
     background: rgba(207, 26, 55, 0.07);
     border-left: 1px solid rgba(207, 26, 55, 0.65);
     pointer-events: none;
@@ -773,7 +853,7 @@ input[type="range"]::-moz-range-thumb {
 
 .roll-steps {
     display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-columns: repeat(16, minmax(0, 1fr));
     margin-left: var(--label-width);
     margin-top: 5px;
 }
@@ -960,6 +1040,14 @@ input[type="range"]::-moz-range-thumb {
 
     .step-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bank-row {
+        align-items: center;
+    }
+
+    .roll-step {
+        font-size: 6.5px;
     }
 
     .transport-spacer {

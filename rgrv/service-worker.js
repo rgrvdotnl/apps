@@ -1,5 +1,5 @@
 /* RGRV offline cache. Every path is relative to the page root. */
-const CACHE_NAME = 'rgrv-v3';
+const CACHE_NAME = 'rgrv-v7';
 const urlsToCache = [
   './',
   './index.html',

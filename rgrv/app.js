@@ -45,6 +45,8 @@
         stopTimer: 0,
         previewTimer: 0,
         lastPosition: -1,
+        activeNotes: [],
+        stopToken: 0,
         phrase: ''
     };
 
@@ -139,7 +141,7 @@
         });
 
         for (const id of ['bpmInput', 'octaveInput', 'transposeInput',
-            'gateInput', 'holdInput']) {
+            'gateInput', 'holdInput', 'randomInput']) {
             $(id).addEventListener('change', handleMusicalChange);
         }
         for (const id of ['chordToggle', 'loopToggle', 'channelSelect']) {
@@ -210,6 +212,7 @@
             transpose: numberValue('transposeInput', -24, 24, 0),
             gate: numberValue('gateInput', 1, 100, 85),
             hold: numberValue('holdInput', 1, 64, 4),
+            random: numberValue('randomInput', 0, 100, 0),
             chord: $('chordToggle').checked,
             kick: $('kickInput').value.trim(),
             snare: $('snareInput').value.trim()
@@ -234,9 +237,10 @@
                 'rgrv_web_build',
                 'number',
                 ['string', 'number', 'number', 'number', 'number', 'number',
-                    'string', 'string'],
+                    'number', 'string', 'string'],
                 [$('phraseInput').value, opts.octave, opts.transpose, opts.gate,
-                    opts.chord ? 1 : 0, opts.hold, opts.kick, opts.snare]
+                    opts.chord ? 1 : 0, opts.hold, opts.random, opts.kick,
+                    opts.snare]
             );
         } catch (err) {
             clearParsed();
@@ -767,6 +771,8 @@
         state.lastPosition = -1;
         state.playingChannels = channelList();
         state.playing = true;
+        state.stopToken += 1;
+        state.activeNotes = [];
 
         try {
             state.output.clear();
@@ -791,7 +797,10 @@
     function schedule() {
         if (!state.playing || !state.output) return;
 
-        const horizon = performance.now() + LOOKAHEAD_MS;
+        const now = performance.now();
+        state.activeNotes = state.activeNotes.filter((note) => note.off > now);
+
+        const horizon = now + LOOKAHEAD_MS;
         const channels = state.playingChannels.length
             ? state.playingChannels
             : channelList();
@@ -812,6 +821,12 @@
                     for (const channel of channels) {
                         send([0x90 | channel, note.note, note.velocity], when);
                         send([0x80 | channel, note.note, 0], off);
+                        state.activeNotes.push({
+                            note: note.note,
+                            channel,
+                            on: when,
+                            off
+                        });
                     }
                 }
             }
@@ -824,10 +839,22 @@
             if (kick) {
                 send([0x99, 36, kick], when);
                 send([0x89, 36, 0], drumOff);
+                state.activeNotes.push({
+                    note: 36,
+                    channel: 9,
+                    on: when,
+                    off: drumOff
+                });
             }
             if (snare) {
                 send([0x99, 38, snare], when);
                 send([0x89, 38, 0], drumOff);
+                state.activeNotes.push({
+                    note: 38,
+                    channel: 9,
+                    on: when,
+                    off: drumOff
+                });
             }
 
             state.nextStep++;
@@ -901,16 +928,36 @@
             try {
                 state.output.clear();
             } catch (err) {
-                // The all-notes-off below still runs.
+                // The explicit note-offs below still run.
             }
-            allNotesOff(
-                state.output,
-                state.playingChannels.length
-                    ? state.playingChannels
-                    : channelList()
-            );
+            const now = performance.now();
+            for (const note of state.activeNotes) {
+                const message = [0x80 | note.channel, note.note, 0];
+                try {
+                    if (note.on > now) {
+                        state.output.send(message, note.on + 1);
+                    } else {
+                        state.output.send(message);
+                    }
+                } catch (err) {
+                    // The output may have just disappeared.
+                }
+            }
+            const channels = state.playingChannels.length
+                ? [...state.playingChannels]
+                : channelList();
+            allNotesOff(state.output, channels);
+
+            const output = state.output;
+            const token = ++state.stopToken;
+            setTimeout(() => {
+                if (token === state.stopToken && !state.playing) {
+                    allNotesOff(output, channels);
+                }
+            }, LOOKAHEAD_MS + 50);
         }
 
+        state.activeNotes = [];
         state.playingChannels = [];
         clearPlayhead();
         updateTransportButtons();

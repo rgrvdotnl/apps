@@ -31,7 +31,32 @@
                 <div class="section-head">
                     <h2 class="section-title">Sequence</h2>
                     <div class="section-head-actions">
-                        <button type="button" class="small-button" id="saveBtn">Save .mid</button>
+                        <select id="genScale" class="compact-select"
+                                aria-label="Scale for the generated pattern"
+                                title="Scale for the generated pattern">
+                            <option value="Minor" selected>Minor</option>
+                            <option value="Major">Major</option>
+                            <option value="Harmonic minor">Harmonic minor</option>
+                            <option value="Dorian">Dorian</option>
+                            <option value="Phrygian">Phrygian</option>
+                            <option value="Major pentatonic">Major pentatonic</option>
+                            <option value="Minor pentatonic">Minor pentatonic</option>
+                            <option value="Blues">Blues</option>
+                            <option value="Whole-tone">Whole-tone</option>
+                            <option value="Diminished">Diminished</option>
+                            <option value="Bass">Bass</option>
+                            <option value="Chromatic">Chromatic</option>
+                            <option value="None">None</option>
+                            <optgroup label="Tune">
+                                <option value="Blade">Blade</option>
+                            </optgroup>
+                        </select>
+                        <button type="button" class="small-button" id="generateBtn"
+                                title="Generate a new acid pattern">Generate</button>
+                        <button type="button" class="small-button" id="importBtn">Import .mid</button>
+                        <input type="file" id="importFile"
+                               accept=".mid,.midi,audio/midi,audio/mid" hidden>
+                        <button type="button" class="small-button" id="exportBtn">Export .mid</button>
                         <button type="button" class="small-button" id="resetBtn">Reset</button>
                     </div>
                 </div>
@@ -44,7 +69,7 @@
                             title="Stop">■ Stop</button>
                     <button type="button" class="transport-button" id="forwardBtn"
                             title="Step forward">⏭</button>
-                    <span class="position-readout" id="positionReadout">Step 1 · stopped</span>
+                    <span class="position-readout" id="positionReadout">A1 · stopped</span>
                     <span class="transport-spacer"></span>
                     <button type="button" class="transport-button set-button" id="setBtn"
                             title="SET">SET</button>
@@ -52,6 +77,41 @@
                         <input type="checkbox" id="loopToggle" checked>
                         <span>Loop</span>
                     </label>
+                </div>
+
+                <div class="bank-row">
+                    <div class="bank-tabs" role="group" aria-label="Edit bank">
+                        <button type="button" class="bank-button active" id="bankABtn"
+                                aria-pressed="true">A</button>
+                        <button type="button" class="bank-button" id="bankBBtn"
+                                aria-pressed="false">B</button>
+                    </div>
+                    <label class="field compact">
+                        <span>Play</span>
+                        <select id="playModeSelect">
+                            <option value="A" selected>A</option>
+                            <option value="B">B</option>
+                            <option value="AB">A → B</option>
+                        </select>
+                    </label>
+                    <div class="field transpose-field">
+                        <span>Transpose</span>
+                        <div class="transpose-group" role="group"
+                             aria-label="Transpose the pattern">
+                            <button type="button" class="transpose-button"
+                                    id="transposeDownOctave"
+                                    title="Transpose down 12 semitones">−12</button>
+                            <button type="button" class="transpose-button"
+                                    id="transposeDown"
+                                    title="Transpose down 1 semitone">−1</button>
+                            <button type="button" class="transpose-button"
+                                    id="transposeUp"
+                                    title="Transpose up 1 semitone">+1</button>
+                            <button type="button" class="transpose-button"
+                                    id="transposeUpOctave"
+                                    title="Transpose up 12 semitones">+12</button>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="step-grid" id="stepGrid"></div>
@@ -73,7 +133,7 @@
                 <div class="roll-steps" id="rollSteps" aria-hidden="true"></div>
 
                 <div class="roll-caption">
-                    <span id="rollSummary">8 steps</span>
+                    <span id="rollSummary">16 steps</span>
                 </div>
             </section>
 
@@ -164,6 +224,11 @@
                             by default. Use Knobs / faders in the MIDI panel to
                             swap those roles. The M buttons toggle a step's gate.
                         </p>
+                        <p>
+                            The bank tabs choose which eight steps the
+                            nanoKONTROL2 edits. Track < / > (CC 58/59) do the
+                            same from the controller.
+                        </p>
                     </div>
 
                     <div class="help-block">
@@ -175,24 +240,54 @@
                     </div>
 
                     <div class="help-block">
-                        <h3>Transport</h3>
+                        <h3>Transpose</h3>
                         <p>
-                            Play starts or resumes. Stop pauses in place; press
-                            it twice quickly to reset to step 1. Rewind and
-                            fast-forward move one step. Cycle toggles looping.
-                        </p>
-                        <p>
-                            Keyboard: Space plays or stops, the arrows step,
-                            Escape stops, and Shift acts as SET.
+                            The −12, −1, +1 and +12 buttons shift both banks by
+                            semitones.
                         </p>
                     </div>
 
                     <div class="help-block">
-                        <h3>Saving a clip</h3>
+                        <h3>Transport</h3>
                         <p>
-                            <strong>Save .mid</strong> writes one pass of the
-                            eight-step pattern as a format 0 Standard MIDI File
-                            (480 PPQN).
+                            Play starts or resumes. Stop pauses in place; press
+                            it twice quickly to reset. Rewind and fast-forward
+                            move one step. Cycle toggles looping.
+                        </p>
+                        <p>
+                            Play chooses bank A, bank B, or A → B for the full
+                            sixteen steps. Changing it while playing takes
+                            effect at the end of the current phrase. Keyboard:
+                            Space plays or stops, the arrows step, Escape stops,
+                            and Shift acts as SET.
+                        </p>
+                    </div>
+
+                    <div class="help-block">
+                        <h3>Generate</h3>
+                        <p>
+                            <strong>Generate</strong> fills the selected bank
+                            with a new acid line in the chosen scale: mostly
+                            notes, a quarter of them accented (velocity 127) and
+                            a quarter sliding (a longer note that overlaps the
+                            next step). The tempo, rate and channel stay as they
+                            are.
+                        </p>
+                        <p>
+                            <strong>Blade</strong> loads the 16-step tune from
+                            blade-confusion-pump-panel.mid, transposed +12, at
+                            130 BPM.
+                        </p>
+                    </div>
+
+                    <div class="help-block">
+                        <h3>Exporting and importing</h3>
+                        <p>
+                            <strong>Export .mid</strong> writes the current play
+                            mode as a format 0 Standard MIDI File (480 PPQN).
+                            <strong>Import .mid</strong> maps the first sixteen
+                            sixteenth-note steps into banks A and B, and takes
+                            the file's tempo.
                         </p>
                     </div>
                 </div>
@@ -203,28 +298,30 @@
 
                 <div class="mapping-table">
                     <div><code>CC 0-7</code><span>Faders 1-8 &rarr; velocity</span></div>
-                    <div><code>CC 16-23</code><span>Knobs 1-8 &rarr; note (C2-C7)</span></div>
+                    <div><code>CC 16-23</code><span>Knobs 1-8 &rarr; note (C1-C7)</span></div>
                     <div><code>CC 48-55</code><span>Mute 1-8 &rarr; gate on/off</span></div>
                     <div><code>CC 60</code><span>SET, held while moving a fader &rarr; length</span></div>
                     <div><code>Knobs / faders</code><span>swap roles in the MIDI panel</span></div>
+                    <div><code>CC 58 / 59</code><span>Track < / > &rarr; edit bank A / B</span></div>
                     <div><code>CC 41</code><span>Play</span></div>
-                    <div><code>CC 42</code><span>Stop; double press resets to step 1</span></div>
+                    <div><code>CC 42</code><span>Stop; double press resets</span></div>
                     <div><code>CC 43</code><span>Rewind &rarr; step back</span></div>
                     <div><code>CC 44</code><span>Fast forward &rarr; step forward</span></div>
                     <div><code>CC 46</code><span>Cycle &rarr; loop on/off</span></div>
                 </div>
 
                 <p class="tiny-print">
-                    The nanoKONTROL2 must be in CC mode. WebMIDI needs localhost
-                    or HTTPS; open the page from a local server.
+                    The nanoKONTROL2 must be in CC mode and edits the selected
+                    bank. WebMIDI needs localhost or HTTPS; open the page from a
+                    local server.
                 </p>
             </section>
 
             <section class="section">
                 <h2 class="section-title">About</h2>
                 <p class="about-copy">
-                    SQONE is an 8-step WebMIDI sequencer. Route its output to a
-                    synth, DAW, or an rfx MIDI bridge.
+                    SQONE is a two-bank, 16-step WebMIDI sequencer. Route its
+                    output to a synth, DAW, or an rfx MIDI bridge.
                 </p>
                 <p class="tiny-print">
                     (C) 2026, Gerard Braad. MIT licensed.
@@ -243,6 +340,7 @@
         </div>
     </nav>
 
+    <script src="./midi-file.js"></script>
     <script src="./app.js"></script>
 </body>
 </html>
