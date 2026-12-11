@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Read an Electribe ER-1 or ER-1mkII flash ROM over MIDI and save it as a .syx file">
+<meta name="theme-color" content="#CF1A37">
+<title>Electribe ER-1 Flash Dump</title>
+<style>
+:root {
+--bg-primary: #0a0a0a;
+--bg-secondary: #1a1a1a;
+--bg-tertiary: #2a2a2a;
+--accent: #CF1A37;
+--accent-dim: #a01528;
+--text-primary: #ffffff;
+--text-secondary: #aaaaaa;
+--border: #333333;
+--blue: #0066FF;
+--ok: #3ddc84;
+--err: #ff5566;
+--mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+font-family: Arial, sans-serif;
+background: var(--bg-primary);
+color: var(--text-primary);
+min-height: 100vh;
+}
+
+.top-banner {
+background: var(--accent);
+padding: 0 20px;
+height: 48px;
+display: flex;
+align-items: center;
+box-shadow: 0 2px 10px rgba(0, 0, 0, .5);
+}
+
+.banner-title {
+font-size: 1.1em;
+font-weight: bold;
+text-transform: uppercase;
+letter-spacing: 2px;
+line-height: 1;
+}
+
+.container { max-width: 900px; margin: 0 auto; padding: 20px; }
+
+.sub {
+color: var(--text-secondary);
+font-size: .85em;
+line-height: 1.6;
+margin-bottom: 20px;
+max-width: 70ch;
+}
+
+.sub code { font-family: var(--mono); color: var(--text-primary); }
+
+.section {
+background: var(--bg-secondary);
+border: 1px solid var(--border);
+border-radius: 4px;
+padding: 20px;
+margin-bottom: 20px;
+}
+
+.section-title {
+font-size: 1.3em;
+font-weight: bold;
+margin-bottom: 15px;
+color: var(--accent);
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+
+button, select, .action-button {
+background: var(--bg-tertiary);
+color: var(--text-primary);
+border: 1px solid var(--border);
+padding: 10px 15px;
+border-radius: 4px;
+cursor: pointer;
+font-family: Arial, sans-serif;
+font-size: .85em;
+text-transform: uppercase;
+letter-spacing: 1px;
+text-decoration: none;
+display: inline-block;
+transition: all .2s;
+}
+
+select { text-transform: none; letter-spacing: normal; font-size: .95em; }
+
+button:hover:not(:disabled), select:hover, .action-button:hover {
+border-color: #4a4a4a;
+background: #3a3a3a;
+}
+
+button:active:not(:disabled) { background: var(--blue); }
+button:disabled { opacity: .3; cursor: not-allowed; }
+select:focus { outline: none; border-color: var(--blue); }
+
+button.action-button, .action-button {
+background: var(--accent);
+border-color: var(--accent);
+border-radius: 6px;
+padding: 10px 20px;
+font-size: .95em;
+font-weight: bold;
+text-transform: none;
+letter-spacing: normal;
+}
+
+button.action-button:hover:not(:disabled), .action-button:hover {
+background: #e02342;
+border-color: #e02342;
+transform: translateY(-1px);
+}
+
+button.action-button:active:not(:disabled) {
+background: var(--accent-dim);
+transform: translateY(0);
+}
+
+button.action-button:disabled {
+background: #333;
+border-color: #333;
+color: #666;
+}
+
+a.action-button { text-decoration: none; }
+
+.field { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+
+.field > label {
+min-width: 5.5rem;
+color: var(--text-secondary);
+font-size: .75em;
+text-transform: uppercase;
+letter-spacing: 1px;
+}
+
+.field > select { flex: 1; min-width: 0; }
+
+.button-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+.pill {
+display: inline-block;
+padding: 4px 12px;
+border: 1px solid var(--border);
+border-radius: 999px;
+background: var(--bg-primary);
+color: var(--text-secondary);
+font-size: .75em;
+text-transform: uppercase;
+letter-spacing: 1px;
+}
+
+.pill.busy { border-color: var(--text-secondary); color: var(--text-primary); }
+.pill.live { border-color: var(--ok); color: var(--ok); }
+.pill.err { border-color: var(--err); color: var(--err); }
+
+.steps {
+color: var(--text-secondary);
+font-size: .85em;
+line-height: 1.9;
+padding-left: 20px;
+}
+
+.steps b { color: var(--text-primary); }
+.steps code { font-family: var(--mono); color: var(--text-primary); }
+
+kbd {
+font-family: var(--mono);
+font-size: .85em;
+background: var(--bg-tertiary);
+border: 1px solid var(--border);
+border-radius: 3px;
+padding: 1px 6px;
+color: var(--text-primary);
+}
+
+.progress {
+height: 6px;
+background: var(--bg-primary);
+border: 1px solid var(--border);
+border-radius: 999px;
+overflow: hidden;
+margin-top: 16px;
+}
+
+#bar { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+
+.device-info {
+background: var(--bg-primary);
+border: 1px solid var(--border);
+border-radius: 4px;
+padding: 10px 14px;
+margin-top: 12px;
+font-size: .85em;
+color: var(--text-secondary);
+line-height: 1.8;
+}
+
+.device-info:empty { display: none; }
+.mono { font-family: var(--mono); }
+
+#log {
+font: 12px/1.7 var(--mono);
+white-space: pre-wrap;
+background: var(--bg-primary);
+border: 1px solid var(--border);
+border-radius: 4px;
+padding: 12px 14px;
+min-height: 8rem;
+max-height: 22rem;
+overflow: auto;
+color: var(--text-secondary);
+}
+
+#log div.err { color: var(--err); font-weight: 600; }
+#log div.ok { color: var(--ok); font-weight: 600; }
+
+#result[hidden], #download[hidden] { display: none; }
+
+@media (max-width: 768px) {
+.container { padding: 12px; }
+.section { padding: 15px; }
+.field { flex-direction: column; align-items: stretch; }
+.field > label { min-width: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="top-banner">
+  <div class="banner-title">Electribe ER-1 Flash Dump</div>
+</div>
+
+<div class="container">
+  <p class="sub">
+    Reads the flash ROM from an Electribe ER-1 or ER-1mkII over MIDI. The result is a
+    <code>.syx</code> file containing the firmware currently installed. Nothing is uploaded.
+  </p>
+
+  <div class="section">
+    <div class="section-title">MIDI</div>
+    <div class="button-row">
+      <button id="connect" class="action-button">Connect MIDI</button>
+      <span id="midiStatus" class="pill">Not connected</span>
+    </div>
+    <p class="sub" style="margin:10px 0 0">
+      Allow MIDI and SysEx when the browser asks. Use Chrome or Edge.
+    </p>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Ports</div>
+    <div class="field">
+      <label for="inPort">MIDI IN</label>
+      <select id="inPort"><option value="">Connect MIDI first</option></select>
+    </div>
+    <div class="field">
+      <label for="outPort">MIDI OUT</label>
+      <select id="outPort"><option value="">Connect MIDI first</option></select>
+    </div>
+    <div class="button-row" style="margin-top:15px">
+      <button id="refresh">Refresh ports</button>
+      <button id="query">Query device</button>
+      <span id="identity" class="pill">No device queried</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Dump</div>
+    <ol class="steps">
+      <li>Power the ER-1 off, then on while holding <kbd>REC</kbd> and <kbd>SONG</kbd>. The display should read <code>out</code>.</li>
+      <li>The <kbd>PLAY</kbd> button should be flashing. If not, press <kbd>GLOBAL</kbd>.</li>
+      <li>Press <kbd>PLAY</kbd>, then click <b>Start dump</b>.</li>
+    </ol>
+    <div class="button-row" style="margin-top:16px">
+      <button id="start" class="action-button" disabled>Start dump</button>
+      <span id="dumpStatus" class="pill">Idle</span>
+    </div>
+    <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+  </div>
+
+  <div class="section" id="result" hidden>
+    <div class="section-title">Result</div>
+    <p class="sub" id="summary" style="margin-bottom:12px"></p>
+    <div class="device-info mono">
+      <div>Size: <span id="size">-</span></div>
+      <div>CRC32: <span id="crc">-</span></div>
+      <div>SHA-256: <span id="sha">-</span></div>
+    </div>
+    <div class="button-row" style="margin-top:14px">
+      <a id="download" class="action-button" hidden>Download .syx</a>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Log</div>
+    <div id="log"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+const SYX_SIZE = 149959;
+const BLOCKS = 16;
+const QUERY = [0xF0, 0x7E, 0x7F, 0x06, 0x01, 0xF7];
+const BLOCK_CMD = [0xF0, 0x42, 0x23, 0x51, 0x03, 0x00, 0xF7];
+const HDR_OK = [0x42, 0x23, 0x51, 0x02, 0x00];
+const BLK_OK = [0x42, 0x23, 0x51, 0x04];
+
+const $ = (id) => document.getElementById(id);
+
+let midiAccess = null;
+let input = null;
+let output = null;
+let rx = [];
+let waiters = [];
+let assembling = null;
+let busy = false;
+let blobUrl = null;
+let crcTable = null;
+
+function log(msg) {
+  const el = $('log');
+  const t = new Date().toLocaleTimeString();
+  const line = document.createElement('div');
+  line.textContent = '[' + t + '] ' + msg;
+  if (String(msg).startsWith('***')) line.className = 'err';
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+}
+
+function setPill(el, text, cls) {
+  el.textContent = text;
+  el.className = 'pill' + (cls ? ' ' + cls : '');
+}
+
+function hex(bytes, n) {
+  const end = Math.min(bytes.length, n === undefined ? bytes.length : n);
+  const out = [];
+  for (let i = 0; i < end; i++) out.push(bytes[i].toString(16).padStart(2, '0'));
+  return out.join(' ') + (end < bytes.length ? ' ...' : '');
+}
+
+function eqAt(msg, off, expected) {
+  if (msg.length < off + expected.length) return false;
+  for (let i = 0; i < expected.length; i++) {
+    if (msg[off + i] !== expected[i]) return false;
+  }
+  return true;
+}
+
+function deliver(data) {
+  if (data.length === 1 && data[0] === 0xF7) return;
+  rx.push(data);
+  pump();
+}
+
+function pump() {
+  for (let i = 0; i < waiters.length && rx.length; i++) {
+    const w = waiters[i];
+    const idx = rx.findIndex(w.pred);
+    if (idx !== -1) {
+      const msg = rx.splice(idx, 1)[0];
+      waiters.splice(i, 1);
+      i--;
+      clearTimeout(w.timer);
+      w.resolve(msg);
+    }
+  }
+}
+
+function waitFor(pred, ms, label) {
+  const idx = rx.findIndex(pred);
+  if (idx !== -1) return Promise.resolve(rx.splice(idx, 1)[0]);
+  return new Promise((resolve, reject) => {
+    const w = { pred, resolve, reject };
+    w.timer = setTimeout(() => {
+      const j = waiters.indexOf(w);
+      if (j !== -1) waiters.splice(j, 1);
+      reject(new Error('timeout waiting for ' + label));
+    }, ms);
+    waiters.push(w);
+  });
+}
+
+function flushInput() {
+  rx.length = 0;
+  assembling = null;
+}
+
+function onMidiMessage(ev) {
+  const d = ev.data;
+  if (!d || !d.length) return;
+
+  if (assembling) {
+    const merged = new Uint8Array(assembling.length + d.length);
+    merged.set(assembling, 0);
+    merged.set(d, assembling.length);
+    if (merged[merged.length - 1] === 0xF7) {
+      assembling = null;
+      deliver(merged);
+    } else {
+      assembling = merged;
+    }
+    return;
+  }
+
+  if (d[0] === 0xF0 && d[d.length - 1] !== 0xF7) {
+    assembling = d;
+    return;
+  }
+  deliver(d);
+}
+
+function fillSelect(sel, ports, emptyText) {
+  sel.innerHTML = '';
+  if (!ports.length) {
+    const o = document.createElement('option');
+    o.value = '';
+    o.textContent = emptyText;
+    sel.appendChild(o);
+    return;
+  }
+  const first = document.createElement('option');
+  first.value = '';
+  first.textContent = 'Select...';
+  sel.appendChild(first);
+  for (const p of ports) {
+    const o = document.createElement('option');
+    o.value = p.id;
+    o.textContent = p.name + (p.state === 'connected' ? '' : ' (disconnected)');
+    sel.appendChild(o);
+  }
+}
+
+function populatePorts() {
+  if (!midiAccess) return;
+  const inSel = $('inPort');
+  const outSel = $('outPort');
+  const prevIn = inSel.value;
+  const prevOut = outSel.value;
+  fillSelect(inSel, Array.from(midiAccess.inputs.values()), 'No MIDI inputs');
+  fillSelect(outSel, Array.from(midiAccess.outputs.values()), 'No MIDI outputs');
+  if (prevIn) inSel.value = prevIn;
+  if (prevOut) outSel.value = prevOut;
+  selectPorts();
+  updateMidiStatus();
+}
+
+function selectPorts() {
+  if (!midiAccess) return;
+  if (input) input.onmidimessage = null;
+  input = null;
+  output = null;
+  const inId = $('inPort').value;
+  const outId = $('outPort').value;
+  if (inId) {
+    input = midiAccess.inputs.get(inId) || null;
+    if (input) input.onmidimessage = onMidiMessage;
+  }
+  if (outId) output = midiAccess.outputs.get(outId) || null;
+  const ready = !!(input && output);
+  $('start').disabled = !ready || busy;
+  $('query').disabled = !ready || busy;
+}
+
+function updateMidiStatus() {
+  if (!midiAccess) {
+    setPill($('midiStatus'), 'Not connected');
+    return;
+  }
+  const ni = midiAccess.inputs.size;
+  const no = midiAccess.outputs.size;
+  const text = 'Connected - ' + ni + ' input' + (ni === 1 ? '' : 's') +
+               ', ' + no + ' output' + (no === 1 ? '' : 's');
+  if (!midiAccess.sysexEnabled) {
+    setPill($('midiStatus'), text + ' - SysEx disabled', 'err');
+  } else {
+    setPill($('midiStatus'), text, 'live');
+  }
+}
+
+$('connect').addEventListener('click', async () => {
+  if (!navigator.requestMIDIAccess) {
+    log('*** Web MIDI is not available in this browser. Use Chrome or Edge.');
+    return;
+  }
+  $('connect').disabled = true;
+  log('Requesting MIDI access. Allow SysEx when prompted.');
+  try {
+    midiAccess = await navigator.requestMIDIAccess({ sysex: true });
+    if (midiAccess.sysexEnabled) {
+      log('MIDI access granted with SysEx.');
+    } else {
+      log('*** MIDI access granted, but SysEx is disabled. Reopen the page and allow it.');
+    }
+    midiAccess.onstatechange = populatePorts;
+    $('connect').textContent = 'Reconnect MIDI';
+    populatePorts();
+  } catch (e) {
+    log('*** MIDI access failed: ' + (e && e.message ? e.message : e));
+  } finally {
+    $('connect').disabled = false;
+  }
+});
+
+$('refresh').addEventListener('click', populatePorts);
+$('inPort').addEventListener('change', selectPorts);
+$('outPort').addEventListener('change', selectPorts);
+
+function send(bytes) {
+  if (!output) throw new Error('no MIDI output selected');
+  output.send(new Uint8Array(bytes));
+}
+
+$('query').addEventListener('click', async () => {
+  if (!input || !output) {
+    log('Select both MIDI ports first.');
+    return;
+  }
+  busy = true;
+  selectPorts();
+  setPill($('identity'), 'Querying...', 'busy');
+  flushInput();
+  try {
+    for (let attempt = 0; attempt < 10; attempt++) {
+      send(QUERY);
+      try {
+        const m = await waitFor(
+          (d) => d.length === 15 && d[1] === 0x7E && d[3] === 0x06 && d[4] === 0x02,
+          500, 'identity reply');
+        const manuf = m[5] === 0x42 ? 'Korg' : 'unknown manufacturer (0x' + m[5].toString(16) + ')';
+        const model = m[6] === 0x51 ? 'ER-1/ER-1mkII' : 'unknown model (0x' + m[6].toString(16) + ')';
+        const ver = m[12] + '.' + m[10];
+        setPill($('identity'),
+          manuf + ' ' + model + ' - firmware ' + ver + ' - ch ' + (m[2] + 1),
+          m[6] === 0x51 ? 'live' : 'err');
+        log('Device: ' + manuf + ' ' + model + ', firmware ' + ver +
+            ', MIDI channel ' + (m[2] + 1) + '.');
+        if (m[6] !== 0x51) log('*** Unexpected model id. Is this an ER-1/ER-1mkII?');
+        return;
+      } catch (e) {
+        flushInput();
+      }
+    }
+    setPill($('identity'), 'No reply', 'err');
+    log('*** No identity reply. Check the cables, selected ports and the device MIDI channel.');
+  } finally {
+    busy = false;
+    selectPorts();
+  }
+});
+
+$('start').addEventListener('click', async () => {
+  if (!input || !output || busy) return;
+  if (!confirm(
+    'The ER-1 must already be in SERVICE mode:\n' +
+    'the display shows "out", PLAY is flashing, and you pressed PLAY.\n\n' +
+    'Start the dump now?')) return;
+
+  busy = true;
+  selectPorts();
+  setProgress(0, 'Waiting for SERVICE mode...', 'busy');
+  const chunks = [];
+  let total = 0;
+
+  try {
+    let hdr;
+    try {
+      hdr = await waitFor((d) => d.length === 7 && eqAt(d, 1, HDR_OK),
+        20000, 'SERVICE-mode header');
+    } catch (e) {
+      throw new Error('No SERVICE-mode header. The display should read "out" and PLAY should be flashing.');
+    }
+    chunks.push(hdr);
+    total += hdr.length;
+    log('SERVICE mode detected. Reading 16 blocks.');
+
+    for (let b = 0; b < BLOCKS; b++) {
+      send(BLOCK_CMD);
+
+      let first;
+      try {
+        first = await waitFor((d) => d.length === 8192, 20000, 'block ' + (b + 1) + ' data');
+      } catch (e) {
+        throw new Error('Block ' + (b + 1) + ': no data response (timeout).');
+      }
+      if (!eqAt(first, 1, BLK_OK)) {
+        throw new Error('Block ' + (b + 1) + ': unexpected header (' + hex(first, 8) + ').');
+      }
+      chunks.push(first);
+      total += first.length;
+
+      let tail;
+      try {
+        tail = await waitFor((d) => d.length === 1180, 20000, 'block ' + (b + 1) + ' tail');
+      } catch (e) {
+        throw new Error('Block ' + (b + 1) + ': no tail received (timeout).');
+      }
+      chunks.push(tail);
+      total += tail.length;
+
+      setProgress((b + 1) / BLOCKS, 'Block ' + (b + 1) + '/' + BLOCKS + ' - ' + total + ' bytes', 'busy');
+      log('Block ' + (b + 1) + '/' + BLOCKS + ' received (' + total + ' bytes).');
+    }
+
+    send(BLOCK_CMD);
+
+    if (total !== SYX_SIZE) {
+      throw new Error('Wrong dump size: ' + total + ' bytes (expected ' + SYX_SIZE + ').');
+    }
+
+    const data = new Uint8Array(total);
+    let off = 0;
+    for (const c of chunks) {
+      data.set(c, off);
+      off += c.length;
+    }
+    await finish(data);
+  } catch (e) {
+    log('*** ' + (e && e.message ? e.message : e));
+    log('No file was written. Power-cycle the ER-1 to leave SERVICE mode.');
+    setProgress(0, 'Failed', 'err');
+  } finally {
+    busy = false;
+    selectPorts();
+  }
+});
+
+function setProgress(frac, text, cls) {
+  $('bar').style.width = Math.round(frac * 100) + '%';
+  if (text) setPill($('dumpStatus'), text, cls);
+}
+
+function stamp() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' +
+         p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+}
+
+function crc32(bytes) {
+  if (!crcTable) {
+    crcTable = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) {
+        c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      }
+      crcTable[n] = c >>> 0;
+    }
+  }
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) {
+    c = crcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  }
+  return ((c ^ 0xFFFFFFFF) >>> 0).toString(16).padStart(8, '0');
+}
+
+async function sha256hex(bytes) {
+  if (!(window.crypto && window.crypto.subtle)) return null;
+  const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function finish(data) {
+  const crc = crc32(data);
+  let sha = null;
+  try { sha = await sha256hex(data); } catch (e) { /* ignore */ }
+
+  $('result').hidden = false;
+  $('summary').textContent = 'Dump complete. Save the file, then power-cycle the ER-1.';
+  $('size').textContent = data.length + ' bytes';
+  $('crc').textContent = crc;
+  $('sha').textContent = sha || 'unavailable';
+
+  if (blobUrl) URL.revokeObjectURL(blobUrl);
+  blobUrl = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' }));
+  const a = $('download');
+  a.href = blobUrl;
+  a.download = 'er1-flashdump-' + stamp() + '.syx';
+  a.hidden = false;
+
+  log('Dump complete: ' + data.length + ' bytes, CRC32 ' + crc +
+      (sha ? ', SHA-256 ' + sha : '') + '.');
+  log('Click "Download .syx" to save the file.');
+  setProgress(1, 'Complete', 'live');
+  $('result').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+log('Ready. Connect MIDI to begin.');
+</script>
+</body>
+</html>
