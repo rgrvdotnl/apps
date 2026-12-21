@@ -1,4 +1,5 @@
-/* NTS-1 CLUE web control over Web MIDI and SysEx. */
+/* NTS-1 CLUE web control over Web MIDI and SysEx.
+ * Web MIDI uses direct ports when available. Web Bluetooth uses the BLE MIDI service. */
 
 const $ = (id) => document.getElementById(id);
 
@@ -39,7 +40,7 @@ const UNIT_NAMES = [
 ];
 
 const MAX_UNIT_TYPE = 63;
-const READ_INTERVAL_MS = 1500;
+const READ_INTERVAL_MS = 600;
 
 const connection = $('connection');
 const connectionText = $('connectionText');
@@ -264,8 +265,17 @@ function onBtNotify(event) {
 function btWrite(bytes) {
     if (!btChar) return false;
     const data = Uint8Array.from(bytes);
-    for (let i = 0; i < data.length; i += 3) {
-        const chunk = data.slice(i, i + 3);
+    const chunks = [];
+    let chunk = [];
+    for (const b of data) {
+        if (chunk.length === 3 || (chunk.length > 0 && b >= 0x80)) {
+            chunks.push(chunk);
+            chunk = [];
+        }
+        chunk.push(b);
+    }
+    if (chunk.length) chunks.push(chunk);
+    for (const chunk of chunks) {
         const now = Date.now();
         const packet = new Uint8Array(2 + chunk.length);
         packet[0] = 0x80 | ((now >> 7) & 0x3F);

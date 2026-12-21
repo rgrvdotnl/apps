@@ -6,7 +6,7 @@
     <title>NTS-1 CLUE Web</title>
     <meta name="theme-color" content="#CF1A37">
     <meta name="description" content="NTS-1 CLUE web control over BLE MIDI and SysEx">
-    <link rel="stylesheet" href="style.css?v=8">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="top-banner">
@@ -20,6 +20,7 @@
     <div class="container">
         <section class="section" id="connect-section">
             <div class="section-title">Connection</div>
+            <div class="status-item" id="connectHint">Connect to the CLUE port named NTS1-CLUE over Web MIDI or Web Bluetooth. Use localhost or HTTPS.</div>
             <div class="unit-row">
                 <label for="portSelect">MIDI port</label>
                 <select id="portSelect"></select>
@@ -65,6 +66,6 @@
 
     <script src="vendor/pad-knob.js"></script>
     <script src="vendor/piano-keyboard.js"></script>
-    <script type="module" src="app.js?v=8"></script>
+    <script type="module" src="app.js"></script>
 </body>
 </html>
