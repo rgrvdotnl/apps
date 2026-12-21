@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logue Control · NTS-1 mkII Global Settings</title>
+    <meta name="theme-color" content="#CF1A37">
+    <meta name="description" content="Read and change KORG NTS-1 mkII Global settings over stock SysEx (Global Data Dump)">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="top-banner">
+        <div class="banner-title">Logue Control</div>
+        <div class="connection-indicator" id="connection">
+            <span class="indicator-dot"></span>
+            <span class="indicator-text" id="connectionText">Disconnected</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <p class="intro">
+            Read and change the <strong>NTS-1 mkII</strong> Global settings over the stock
+            SysEx Global Data Dump protocol (<code>0x0E</code> / <code>0x51</code>).
+            No custom firmware is needed. Only NTS-1 mkII ports are listed; other KORG
+            devices are not touched.
+        </p>
+
+        <section class="section" id="connect-section">
+            <div class="section-title">Connection</div>
+            <div class="row">
+                <label for="device">MIDI device</label>
+                <select id="device" disabled>
+                    <option value="">Connect MIDI first</option>
+                </select>
+                <button id="connect">Connect MIDI</button>
+            </div>
+            <div class="status-item" id="deviceMeta">Not connected. Press Connect MIDI and allow SysEx access.</div>
+        </section>
+
+        <section class="section" id="globals-section">
+            <div class="section-title">
+                <span>Global Settings</span>
+                <span class="badge" id="globalState">Not read</span>
+            </div>
+            <div class="globals" id="globals"></div>
+            <div class="hint" id="saveHint">
+                Reading uses Global Data Dump Request. Writing sends Global Data Dump (37 packed 7-bit bytes).
+                Changes are saved to internal memory; restart the NTS-1 mkII to apply them.
+            </div>
+            <div class="button-row">
+                <button id="read" class="primary" disabled>Read from device</button>
+                <button id="write" disabled>Write to device</button>
+                <button id="revert" disabled>Revert</button>
+                <span class="dirty" id="dirtyNote"></span>
+            </div>
+        </section>
+
+        <section class="section" id="upload-section">
+            <div class="section-title">Logue Units</div>
+            <p class="upload-text">
+                To install or manage custom oscillators and effects on the NTS-1 mkII,
+                use the logue unit upload page.
+            </p>
+            <a class="upload-link" href="https://apps.rgrv.nl/logue-upload-tool" target="_blank" rel="noopener noreferrer">
+                Open Logue Unit Upload →
+            </a>
+        </section>
+
+        <section class="section" id="log-section">
+            <div class="section-title">Log</div>
+            <div id="log" class="log-box"><div>No messages</div></div>
+        </section>
+    </div>
+
+    <script type="module" src="app.js?v=6"></script>
+</body>
+</html>
