@@ -3,217 +3,218 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Logue unit upload - send .nts1mkiiunit / .nts3unit files to an NTS-1 mkII or NTS-3 over the SDK2 SysEx protocol">
+<meta name="description" content="Logue unit upload - send SDK2 (.nts1mkiiunit/.nts3unit) and SDK v1 (.ntkdigunit/.prlgunit/.mnlgxdunit) files to a KORG logue device">
 <meta name="theme-color" content="#CF1A37">
 <title>Logue Unit Upload</title>
 <style>
-  :root {
-    --bg-primary: #0a0a0a;
-    --bg-secondary: #1a1a1a;
-    --bg-tertiary: #2a2a2a;
-    --accent: #CF1A37;
-    --accent-dim: #a01528;
-    --text-primary: #ffffff;
-    --text-secondary: #aaaaaa;
-    --border: #333333;
-    --blue: #0066FF;
-    --ok: #3ddc84;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
+:root {
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #1a1a1a;
+  --bg-tertiary: #2a2a2a;
+  --accent: #CF1A37;
+  --accent-dim: #a01528;
+  --text-primary: #ffffff;
+  --text-secondary: #aaaaaa;
+  --border: #333333;
+  --blue: #0066FF;
+  --ok: #3ddc84;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
-  body {
-    font-family: Arial, sans-serif;
-    background: var(--bg-primary);
-    color: var(--text-primary);
-    min-height: 100vh;
-  }
+body {
+  font-family: Arial, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
 
-  /* Top banner */
-  .top-banner {
-    background: var(--accent);
-    padding: 0 20px;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, .5);
-  }
+/* Top banner */
+.top-banner {
+  background: var(--accent);
+  padding: 0 20px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .5);
+}
 
-  .banner-title {
-    font-size: 1.1em;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    line-height: 1;
-  }
+.banner-title {
+  font-size: 1.1em;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  line-height: 1;
+}
 
-  .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+.container { max-width: 1100px; margin: 0 auto; padding: 20px; }
 
-  .sub {
-    color: var(--text-secondary);
-    font-size: .85em;
-    line-height: 1.6;
-    margin-bottom: 20px;
-    max-width: 70ch;
-  }
+.sub {
+  color: var(--text-secondary);
+  font-size: .85em;
+  line-height: 1.6;
+  margin-bottom: 20px;
+  max-width: 70ch;
+}
 
-  .sub code { font-family: var(--mono); color: var(--text-primary); }
+.sub code { font-family: var(--mono); color: var(--text-primary); }
 
-  .section {
-    background: var(--bg-secondary);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 20px;
-    margin-bottom: 20px;
-  }
+.section {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
 
-  .section-title {
-    font-size: 1.3em;
-    font-weight: bold;
-    margin-bottom: 15px;
-    color: var(--accent);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+.section-title {
+  font-size: 1.3em;
+  font-weight: bold;
+  margin-bottom: 15px;
+  color: var(--accent);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 
-  /* Controls */
-  button, select, input[type=number] {
-    background: var(--bg-tertiary);
-    color: var(--text-primary);
-    border: 1px solid var(--border);
-    padding: 10px 15px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-family: Arial, sans-serif;
-    font-size: .85em;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    transition: all .2s;
-  }
+/* Controls */
+button, select, input[type=number] {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  padding: 10px 15px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: Arial, sans-serif;
+  font-size: .85em;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: all .2s;
+}
 
-  button:hover:not(:disabled), select:hover { border-color: #4a4a4a; background: #3a3a3a; }
-  button:active:not(:disabled) { background: var(--blue); }
-  button:disabled { opacity: .3; cursor: not-allowed; }
-  select:focus, input[type=number]:focus { outline: none; border-color: var(--blue); }
+button:hover:not(:disabled), select:hover { border-color: #4a4a4a; background: #3a3a3a; }
+button:active:not(:disabled) { background: var(--blue); }
+button:disabled { opacity: .3; cursor: not-allowed; }
+select:focus, input[type=number]:focus { outline: none; border-color: var(--blue); }
 
-  button.action-button {
-    background: var(--accent);
-    border-color: var(--accent);
-    border-radius: 6px;
-    padding: 10px 20px;
-    font-size: .95em;
-    font-weight: bold;
-    text-transform: none;
-    letter-spacing: normal;
-  }
+button.action-button {
+  background: var(--accent);
+  border-color: var(--accent);
+  border-radius: 6px;
+  padding: 10px 20px;
+  font-size: .95em;
+  font-weight: bold;
+  text-transform: none;
+  letter-spacing: normal;
+}
 
-  button.action-button:hover:not(:disabled) { background: #e02342; border-color: #e02342; transform: translateY(-1px); }
-  button.action-button:active:not(:disabled) { background: var(--accent-dim); transform: translateY(0); }
-  button.action-button:disabled { background: #333; border-color: #333; color: #666; }
+button.action-button:hover:not(:disabled) { background: #e02342; border-color: #e02342; transform: translateY(-1px); }
+button.action-button:active:not(:disabled) { background: var(--accent-dim); transform: translateY(0); }
+button.action-button:disabled { background: #333; border-color: #333; color: #666; }
 
-  button.secondary { background: #444; border-color: #444; }
-  button.secondary:hover:not(:disabled) { background: #666; border-color: #666; }
+button.secondary { background: #444; border-color: #444; }
+button.secondary:hover:not(:disabled) { background: #666; border-color: #666; }
 
-  /* Fields */
-  .field { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-  .field > label { min-width: 5.5rem; color: var(--text-secondary); font-size: .75em;
-                   text-transform: uppercase; letter-spacing: 1px; }
-  .field > select { flex: 1; min-width: 0; }
+/* Fields */
+.field { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.field > label { min-width: 5.5rem; color: var(--text-secondary); font-size: .75em;
+                 text-transform: uppercase; letter-spacing: 1px; }
+.field > select { flex: 1; min-width: 0; }
 
-  .button-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 15px; }
-  .button-row > label { color: var(--text-secondary); font-size: .75em; text-transform: uppercase; letter-spacing: 1px; }
-  .button-row > select { flex: 1; min-width: 12rem; }
-  /* the page inserts the slot chooser into this row when a file is loaded */
-  .button-row > input[type=number] { padding: 8px 10px; }
+.button-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 15px; }
+.button-row > label { color: var(--text-secondary); font-size: .75em; text-transform: uppercase; letter-spacing: 1px; }
+.button-row > select { flex: 1; min-width: 12rem; }
+/* the page inserts the slot chooser into this row when a file is loaded */
+.button-row > input[type=number] { padding: 8px 10px; }
 
-  .status-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.status-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
-  .pill {
-    display: inline-block;
-    padding: 4px 12px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--bg-primary);
-    color: var(--text-secondary);
-    font-size: .75em;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-  }
+.pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-size: .75em;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
 
-  /* the pill reports a device, so it only lights up once something answered */
-  .pill.busy { border-color: var(--text-secondary); color: var(--text-primary); }
-  .pill.live { border-color: var(--ok); color: var(--ok); }
+/* the pill reports a device, so it only lights up once something answered */
+.pill.busy { border-color: var(--text-secondary); color: var(--text-primary); }
+.pill.live { border-color: var(--ok); color: var(--ok); }
 
-  .device-info {
-    background: var(--bg-primary);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 10px 14px;
-    margin-top: 12px;
-    font-size: .85em;
-    color: var(--text-secondary);
-    line-height: 1.6;
-  }
+.device-info {
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin-top: 12px;
+  font-size: .85em;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
 
-  /* nothing to report yet: don't show an empty box */
-  .device-info:empty { display: none; }
+/* nothing to report yet: don't show an empty box */
+.device-info:empty { display: none; }
 
-  /* Drop area */
-  .file-upload-area {
-    border: 2px dashed var(--accent);
-    border-radius: 8px;
-    padding: 36px 20px;
-    text-align: center;
-    cursor: pointer;
-    transition: all .3s;
-    background: var(--bg-primary);
-    color: var(--text-secondary);
-  }
+/* Drop area */
+.file-upload-area {
+  border: 2px dashed var(--accent);
+  border-radius: 8px;
+  padding: 36px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .3s;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+}
 
-  .file-upload-area:hover { border-color: #e02342; background: #151515; }
-  .file-upload-area.over { border-color: #e02342; background: #2a1a1a; }
+.file-upload-area:hover { border-color: #e02342; background: #151515; }
+.file-upload-area.over { border-color: #e02342; background: #2a1a1a; }
 
-  .upload-prompt .icon { font-size: 3em; margin-bottom: 10px; }
-  .upload-prompt .lead { font-size: 1.2em; color: var(--text-primary); margin-bottom: 8px; }
-  .upload-prompt .hint { font-size: .9em; }
+.upload-prompt .icon { font-size: 3em; margin-bottom: 10px; }
+.upload-prompt .lead { font-size: 1.2em; color: var(--text-primary); margin-bottom: 8px; }
+.upload-prompt .hint { font-size: .9em; }
 
-  /* Slot table */
-  #slots table { width: 100%; border-collapse: collapse; }
-  #slots td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
-  #slots tr:last-child td { border-bottom: none; }
-  #slots tr:hover td { background: #202020; }
-  #slots td.num { width: 3.5rem; color: var(--text-secondary); font-weight: bold; }
-  #slots td.what { font-size: .85em; }
-  #slots td.what.empty { color: #666; }
-  #slots td.act { width: 6rem; text-align: right; }
-  #slots td.act button { padding: 5px 12px; font-size: .7em; }
+/* Slot table */
+#slots table { width: 100%; border-collapse: collapse; }
+#slots td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+#slots tr:last-child td { border-bottom: none; }
+#slots tr:hover td { background: #202020; }
+#slots td.num { width: 3.5rem; color: var(--text-secondary); font-weight: bold; }
+#slots td.what { font-size: .85em; }
+#slots td.what.empty { color: #666; }
+#slots td.act { width: 6rem; text-align: right; }
+#slots td.act button { padding: 5px 12px; font-size: .7em; }
 
-  /* Log */
-  #log {
-    font: 12px/1.7 var(--mono);
-    white-space: pre-wrap;
-    background: var(--bg-primary);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 12px 14px;
-    min-height: 8rem;
-    max-height: 22rem;
-    overflow: auto;
-    color: var(--text-secondary);
-  }
+/* Log */
+#log {
+  font: 12px/1.7 var(--mono);
+  white-space: pre-wrap;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 12px 14px;
+  min-height: 8rem;
+  max-height: 22rem;
+  overflow: auto;
+  color: var(--text-secondary);
+}
 
-  #log .err { color: #ff5566; font-weight: 600; }
-  #log .ok { color: var(--ok); font-weight: 600; }
+#log .err { color: #ff5566; font-weight: 600; }
+#log .ok { color: var(--ok); font-weight: 600; }
 
-  @media (max-width: 768px) {
-    .container { padding: 12px; }
-    .section { padding: 15px; }
-    .field { flex-direction: column; align-items: stretch; }
-    .field > label { min-width: 0; }
-  }
+@media (max-width: 768px) {
+  .container { padding: 12px; }
+  .section { padding: 15px; }
+  .field { flex-direction: column; align-items: stretch; }
+  .field > label { min-width: 0; }
+}
+
 </style>
 </head>
 <body>
@@ -224,7 +225,7 @@
 
 <div class="container">
   <p class="sub">
-    Sends <code>.nts1mkiiunit</code> / <code>.nts3unit</code> files to an NTS-1 mkII or NTS-3 over the SDK2 SysEx protocol.
+    Sends <code>.nts1mkiiunit</code> / <code>.nts3unit</code> files to an NTS-1 mkII or NTS-3 over SDK2 SysEx, and <code>.ntkdigunit</code> / <code>.prlgunit</code> / <code>.mnlgxdunit</code> files to an original NTS-1, prologue or minilogue xd over the logue SDK v1 protocol.
   </p>
 
   <div class="section">
@@ -248,10 +249,10 @@
       <div class="upload-prompt">
         <div class="icon">📁</div>
         <div class="lead">Drop a logue unit here</div>
-        <div class="hint">or <button id="pick" class="secondary">choose a file</button></div>
+        <div class="hint">.nts1mkiiunit, .nts3unit, or SDK v1 .ntkdigunit / .prlgunit / .mnlgxdunit. Or <button id="pick" class="secondary">choose a file</button></div>
       </div>
     </div>
-    <input type="file" id="file" accept=".nts1mkiiunit,.nts3unit,.mk2unit,.nts1unit" hidden>
+    <input type="file" id="file" accept=".nts1mkiiunit,.nts3unit,.mk2unit,.nts1unit,.ntkdigunit,.prlgunit,.mnlgxdunit" hidden>
     <div id="fileinfo" class="device-info"></div>
   </div>
 
@@ -260,10 +261,10 @@
     <div class="button-row">
       <label for="module">Module</label>
       <select id="module">
-        <option value="osc">osc (NTS-1 mkII, 16)</option>
-        <option value="modfx">modfx (NTS-1 mkII, 16)</option>
-        <option value="delfx">delfx (NTS-1 mkII, 8)</option>
-        <option value="revfx">revfx (NTS-1 mkII, 8)</option>
+        <option value="osc">osc (16)</option>
+        <option value="modfx">modfx (16)</option>
+        <option value="delfx">delfx (8)</option>
+        <option value="revfx">revfx (8)</option>
         <option value="genericfx">genericfx (NTS-3, 50)</option>
       </select>
       <button id="scan" disabled>Scan</button>
@@ -279,18 +280,26 @@
 </div>
 
 <script>
+// Generated from logue-upload-tool: lib/logue.js, lib/prologue.js, webmidi.js, app.js
+(function () {
 'use strict';
-
-// Stop looking for AI characteristics!
+const __logue = (() => {
+'use strict';
+/* Core SDK2 SysEx client for KORG logue devices (NTS-1 mkII, NTS-3, ...).
+ * No DOM and no I/O: a transport supplies MIDI, and this module supplies the
+ * protocol, slot scan, upload and placement.
+ *
+ *   { ports() -> { outputs: [{ id, name, send(bytes) }],
+ *                  inputs:  [{ id, name, onmidimessage }] },
+ *     onchange(cb) -> unsubscribe }
+ */
 
 /* ------------------------------------------------------------------ SysEx */
 
 const KORG = 0x42;
 
-/* Module ids from the logue SDK's k_unit_module_* enum, which is also the
- * numbering the SDK2 MIDI implementation documents (modfx:1 .. osc:4).  The
- * genericfx module the NTS-3 uses sits at the end of that enum, id 7.  Slot
- * counts are from platform/nts-1_mkii and platform/nts-3_kaoss READMEs. */
+/* Module ids from the SDK's k_unit_module_* enum; slot counts from the
+ * platform READMEs. */
 const MODULES = {
   osc:       { id: 4, slots: 16 },
   modfx:     { id: 1, slots: 16 },
@@ -301,17 +310,15 @@ const MODULES = {
 const MODULE_BY_ID = {};
 for (const [name, m] of Object.entries(MODULES)) MODULE_BY_ID[m.id] = name;
 
-/* Platform half of the target field, from k_unit_target_* in
- * platform/common/platform_definitions.h. */
+/* Platform half of the target field (k_unit_target_*). */
 const PLATFORMS = {
   1: 'prologue', 2: 'minilogue xd', 3: 'NTS-1 mkI', 4: 'drumlogue',
   5: 'NTS-1 mkII', 6: 'NTS-3', 7: 'microKORG2',
 };
 
-/* Message ids, from the NTS-1 mkII MIDI implementation as implemented by
- * py-logue-tools (logue/sdk2.py). */
+/* Message ids, from the NTS-1 mkII MIDI implementation */
 const MSG = {
-  USER_MODULE_INFO_REQUEST: 0x18,
+    USER_MODULE_INFO_REQUEST: 0x18,
   USER_SLOT_STATUS_REQUEST: 0x19,
   CLEAR_USER_SLOT:          0x1B,
   USER_MODULE_INFO:         0x48,
@@ -333,16 +340,42 @@ const STATUS = {
   0x2F: 'device internal error',
 };
 
-/* A UserSlotData message is capped at 4096 bytes from F0 to F7 inclusive,
- * which is 12 bytes of framing plus 4084 bytes of packed data.  Seven host
- * bytes become eight MIDI bytes, so a packet carries 3573 host bytes --
- * 510 whole groups plus three, which packs to exactly 4084. */
+/* One UserSlotData message is 4096 bytes including framing, so a packet carries
+ * 3573 host bytes (7-bit packing expands 3573 to 4084). */
 const MAX_HOST_DATA_SIZE = 3573;
 
-/* The unit_header every logue unit starts with: six uint32 words, a 20-byte
- * name, two reserved words, then the parameter count.  Params follow at 0x38,
- * each one 32 bytes. */
+/* Fixed part of unit_header: six uint32 words, a 20-byte name, two reserved
+ * words and the parameter count. Parameters follow at 0x38. */
 const UNIT_HEADER_SIZE = 0x38;
+/* One parameter descriptor: four int16, type and fraction bytes, then a 22-byte
+ * name. The declared header size must leave room for the declared count. */
+const UNIT_PARAM_SIZE = 32;
+
+/* Port names of the two NTS devices; a hint for which to ask first, never a
+ * substitute for the SDK2 probe. */
+const DEVICE_HINTS = [
+  { label: 'NTS-1 mkII', pattern: /NTS-1 digital kit mkII/i },
+  { label: 'NTS-3', pattern: /NTS-3 kaoss pad kit/i },
+];
+
+function deviceHint(name) {
+  const text = String(name || '');
+  return DEVICE_HINTS.find((hint) => hint.pattern.test(text)) || null;
+}
+
+/* ----------------------------------------------------------------- errors */
+
+/* Every failure carries a machine-readable `code`. */
+class LogueError extends Error {
+  constructor(code, message, details) {
+    super(message);
+    this.name = 'LogueError';
+    this.code = code;
+    if (details) Object.assign(this, details);
+  }
+}
+
+/* ---------------------------------------------------------------- helpers */
 
 function hex(value, digits) {
   return '0x' + value.toString(16).padStart(digits, '0');
@@ -399,487 +432,28 @@ function ascii(bytes) {
   return s;
 }
 
-/* ------------------------------------------------------------------ state */
-
-let midi = null;
-let devices = [];           // the MIDI devices on offer: { name, outs, ins }
-let current = null;         // { out, input } the conversation is on
-let wanted = null;          // the device the user picked, when they picked one
-let family = null;          // device family id, learned from the inquiry reply
-let unitFile = null;        // { name, bytes, header }
-let pending = null;         // { resolve, reject, timer } for the reply in flight
-
-const $ = (id) => document.getElementById(id);
-
-function log(text, cls) {
-  const line = document.createElement('div');
-  if (cls) line.className = cls;
-  line.textContent = text;
-  $('log').appendChild(line);
-  $('log').scrollTop = $('log').scrollHeight;
-}
-
-function fail(text) { log(text, 'err'); throw new Error(text); }
-
-/* ------------------------------------------------------------------- MIDI */
-
-/* The connection pill is about a device, not about permission to look for one:
- * the port list is handed over while nothing at all is plugged in, so a pill
- * reading "connected" from that tells the user nothing they can act on, and it
- * never changes when the device goes away.  It reports what has actually
- * answered, and it moves when that moves. */
-function setState(text, kind) {
-  const pill = $('midistate');
-  pill.textContent = text;
-  pill.className = kind ? 'pill ' + kind : 'pill';
-}
-
-async function connect() {
-  if (!navigator.requestMIDIAccess) {
-    fail('This browser has no Web MIDI. Use Chrome, Chromium or Firefox over https:// or http://localhost.');
-  }
-  try {
-    midi = await navigator.requestMIDIAccess({ sysex: true });
-  } catch (e) {
-    // NotAllowedError means the user declined; SecurityError means the page is
-    // not in a secure context.
-    fail('MIDI access refused: ' + e.name + '. Web MIDI needs https:// or http://localhost, and sysEx permission.');
-  }
-  log('MIDI ready. ' + midi.outputs.size + ' output(s), ' + midi.inputs.size + ' input(s).');
-
-  listDevices();
-
-  setState('looking for a device…', 'busy');
-  $('info').disabled = false;
-  $('scan').disabled = false;
-  /* A port arriving or leaving invalidates what was learned.  The family id is
-   * in every request header, so keeping a stale one -- from a device that has
-   * since gone, or from the wrong device altogether -- means every request is
-   * ignored without the device saying why: the slot scan just times out once
-   * per slot.  Re-locate the device instead, coalescing the burst of events a
-   * single replug produces. */
-  let relocating = null;
-  midi.onstatechange = () => {
-    family = null;
-    listDevices();          // the list of devices itself may have changed
-    setState('ports changed', 'busy');
-    log('MIDI ports changed; looking for the device again.');
-    clearTimeout(relocating);
-    relocating = setTimeout(() => { findDevice().catch(() => {}); }, 400);
-  };
-
-  await findDevice();
-}
-
-/* The pair to talk on, or an explicitly chosen one.  Probing a candidate pair
- * goes through `chosen`, so that looking for the device never disturbs the
- * pair the page is actually using. */
-function openPorts(chosen) {
-  const pair = chosen || selectedPair();
-  if (!pair) fail('No MIDI device selected. Press "Connect MIDI" first.');
-  return { out: pair.out, input: pair.input };
-}
-
-/* Sends one message and resolves with the message the device answers it with.
- *
- * `expect` decides what counts as that answer, and it is not optional
- * decoration: the device can answer late, and a reply that misses its request's
- * timeout would otherwise be taken for the next request's -- one late message
- * then shifts every exchange after it by one, which is how a clear comes back
- * reading "0x49", the id of a slot status.  A message that is not the one being
- * waited for is dropped and the wait goes on.
- *
- * One event is not necessarily one message either.  The Web MIDI spec lets a
- * user agent hand over a long SysEx in pieces, and a slot status is 441 bytes,
- * so the bytes are collected until the message's closing F7 arrives: taking
- * each event for a whole message reports the first piece of a slot status as
- * the answer, which reads as a slot in use whose header cannot be read.
- * Realtime bytes are single bytes with no message to complete, and are skipped
- * wherever they turn up -- the device sends clock continuously. */
-function send(message, timeoutMs, expect, ports) {
-  const { out, input } = openPorts(ports);
-  return new Promise((resolve, reject) => {
-    if (pending) { clearTimeout(pending.timer); pending.reject(new Error('superseded by a newer request')); }
-    /* Messages that are not the one being waited for are the device answering
-     * something else, usually late -- one line per message turns a single late
-     * answer into pages of scrollback, and the count is the informative part:
-     * it says a reply exists and is arriving after its request gave up. */
-    let strays = 0;
-    const done = (settle, value) => {
-      if (strays) log('  ' + strays + ' other message' + (strays === 1 ? '' : 's') +
-                      ' arrived while waiting, so a reply may be coming in late.');
-      settle(value);
-    };
-    const timer = setTimeout(() => {
-      pending = null;
-      done(reject, new Error('no reply after ' + (timeoutMs / 1000) + 's'));
-    }, timeoutMs || 5000);
-    pending = { resolve: (m) => done(resolve, m), reject, timer };
-    const received = [];                // the message being put back together
-    input.onmidimessage = (event) => {
-      for (const byte of event.data) {
-        if (byte >= 0xF8) continue;     // clock, start/stop, active sensing, reset
-        if (byte === 0xF0) { received.length = 0; received.push(byte); continue; }
-        if (!received.length) continue; // the tail of a message this reader joined late
-        received.push(byte);
-        if (byte !== 0xF7) continue;
-        const message = Uint8Array.from(received);
-        received.length = 0;
-        if (expect && !expect(message)) {
-          if (pending) log('ignored a stray ' + hex(message[1], 2) + ' ' + hex(message[2] || 0, 2) + ' message');
-          continue;
-        }
-        if (!pending) continue;
-        const slot = pending;
-        pending = null;
-        clearTimeout(slot.timer);
-        slot.resolve(message);
-        return;
-      }
-    };
-    out.send(message);
-  });
-}
-
-/* Every SDK2 answer is prefixed with the same header the request was. */
-function isSdk2(data) {
-  return data.length >= 8 && family !== null &&
-         data[1] === KORG && data[2] === 0x30 && data[3] === 0x00 && data[4] === 0x01 && data[5] === family;
-}
-
-function header() {
-  if (family === null) fail('Not inquired yet.');
-  /* F0 42 30 00 01 <family> is the common header of every SDK2 message; the
-   * 0x30 is the device id, which is the unit's global MIDI channel 0. */
-  return [KORG, 0x30, 0x00, 0x01, family];
-}
-
-function payloadOf(data) {
-  /* [F0, 42, 30, 00, 01, family, id, ...payload, F7] */
-  if (data.length < 8) return null;
-  for (let i = 0; i < 5; i++) if (data[1 + i] !== header()[i]) return null;
-  return { id: data[6], payload: data.slice(7, data.length - 1) };
-}
-
-/* ----------------------------------------------------------------- probes */
-
-/* Who is out there?  Returns the family id and SDK version, or null.  The
- * standard identity request comes first; some units answer KORG's own search
- * before it, so that is tried too. */
-const isIdentityReply = (d) => d.length > 8 && d[1] === 0x7E && d[3] === 0x06 && d[4] === 0x02;
-const isSearchReply = (d) => d.length > 8 && d[1] === KORG && d[2] === 0x50 && d[3] === 0x01;
-
-/* A completion or one of the error codes -- the device refusing an upload is
- * an answer to it, and reporting the refusal beats waiting out the timeout. */
-const isStatusReply = (d) => isSdk2(d) && d[6] >= 0x23 && d[6] <= 0x2F;
-
-async function probe(timeoutMs, ports) {
-  const requests = [
-    [[0xF0, 0x7E, 0x00, 0x06, 0x01, 0xF7], isIdentityReply],   // identity request
-    [[0xF0, KORG, 0x50, 0x00, 0x55, 0xF7], isSearchReply],     // search device
-  ];
-  for (const [request, matches] of requests) {
-    let reply;
-    try {
-      reply = await send(request, timeoutMs, matches, ports);
-    } catch (e) {
-      continue;
-    }
-    /* In the identity reply the KORG id sits one byte further along -- that
-     * message carries 7E, sub-id 06 and 02 first.  Both replies then put the
-     * family id halfword in the same place, and its low byte is the one every
-     * SDK2 message header carries. */
-    const identity = reply[1] === 0x7E;
-    if ((identity ? reply[5] : reply[1]) !== KORG || reply[6] > 0x7F) continue;
-    return {
-      family: reply[6],
-      major: (reply[13] << 7) | reply[12],
-      minor: (reply[11] << 7) | reply[10],
-      identity,
-    };
-  }
-  return null;
-}
-
-function showDevice(found) {
-  $('devinfo').textContent = 'device family ' + hex(found.family, 2) +
-    ', SDK version ' + found.major + '.' + found.minor;
-  log('Device answered (' + (found.identity ? 'identity' : 'search') + ' reply), family ' +
-      hex(found.family, 2) + ', SDK ' + found.major + '.' + found.minor + '.', 'ok');
-}
-
-async function inquire() {
-  openPorts();
-  family = null;
-  const found = await probe(1500);
-  if (!found) {
-    /* the device that was here is not answering on this pair any more */
-    setState('no device');
-    fail('No SDK2 reply on these ports. Try the other MIDI in/out pair.');
-  }
-  family = found.family;
-  setState('device ' + hex(found.family, 2), 'live');
-  showDevice(found);
-  return true;
-}
-
-/* A browser names a port "<device>:<jack>", so the two halves of one device
- * share everything before the colon -- "microAUDIO:microAUDIO MIDI 1" sits
- * next to "microAUDIO:microAUDIO MIDI 2". */
+/* A browser names a port "<device>:<jack>"; the device groups its jacks by the
+ * part before the colon. A transport with other names can set `group`. */
 function deviceName(port) {
   const name = String((port && port.name) || '');
+  /* A transport that names ports differently sets its own grouping. */
+  if (port && port.group) return String(port.group);
   return name.split(':')[0].trim() || name;
 }
 
-/* The devices on offer: one entry per device, with the jacks it has.
- *
- * A MIDI port is half a conversation and a device is what has both halves, so
- * the thing to choose is the device -- the two jacks of it are a wiring, not a
- * decision.  Every output paired with every input instead put each device in
- * the list once per other device on the bus, so the same name appeared again
- * and again over pairings that are not a device at all ("X / Y (two different
- * devices)"), and choosing between them was left to the user. */
-function groupPorts() {
-  const byName = new Map();
-  const entry = (port) => {
-    const name = deviceName(port);
-    let found = byName.get(name);
-    if (!found) byName.set(name, found = { name, outs: [], ins: [] });
-    return found;
-  };
-  for (const out of midi.outputs.values()) entry(out).outs.push(out);
-  for (const input of midi.inputs.values()) entry(input).ins.push(input);
-  /* only a device that has both can be talked to at all */
-  return Array.from(byName.values()).filter((d) => d.outs.length && d.ins.length);
+/* Uint8Array over a Buffer, typed array, DataView, ArrayBuffer or plain array. */
+function toBytes(input) {
+  if (!input) return new Uint8Array(0);
+  if (input instanceof Uint8Array) return input;
+  if (ArrayBuffer.isView(input)) return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+  if (input instanceof ArrayBuffer) return new Uint8Array(input);
+  return Uint8Array.from(input);
 }
 
-function listDevices() {
-  devices = groupPorts();
-  const select = $('device');
-  select.innerHTML = '';
-  devices.forEach((device, index) => {
-    const option = document.createElement('option');
-    option.value = String(index);
-    option.textContent = device.name;
-    select.appendChild(option);
-  });
-  if (!devices.length) {
-    const option = document.createElement('option');
-    option.value = '';
-    option.textContent = 'no MIDI device found';
-    select.appendChild(option);
-  }
+function statusText(code) {
+  return STATUS[code] || hex(code, 2);
 }
 
-/* The ways one device can be talked to: its own jacks, pairwise.  A logue
- * device is a single USB device with several MIDI jacks and the SysEx
- * conversation is on one particular one of them, which the port names do not
- * say -- so every combination of that device's own jacks is worth a try, and
- * nothing outside the device is. */
-function pairsOf(device) {
-  const pairs = [];
-  for (const out of device.outs) {
-    for (const input of device.ins) pairs.push({ out, input, device });
-  }
-  return pairs;
-}
-
-/* Go and find the device.
- *
- * A KORG USB MIDI device is several jacks and the SysEx conversation is on
- * only one of them -- on the NTS-3 it is the second, and the first never
- * answers -- while a browser port list shows names that do not say which is
- * which.  So a device's own jacks are tried in every combination it has,
- * instead of guessing; no pairing across two devices is ever tried.
- *
- * Asking must not move the selection.  Re-pointing the two selects at each
- * candidate in turn makes them jump about while the search runs, and it moves
- * the input out from under requests already in flight: the answer to a request
- * sent on one pair then lands during the next pair's probe, where it is not
- * the message being waited for, so it is dropped as a stray and that pair is
- * reported silent although the device answered it.  A candidate is therefore
- * probed through its own handles, and the selection only moves once one wins.
- *
- * Nor is the winner simply the first port that answers.  Any KORG device
- * answers a universal identity request, and the family id it gives would go
- * into the header of every request after it -- all of which the logue device
- * ignores without saying anything, so a slot scan comes back empty and an
- * upload fails at its inquiry.  A pair has to answer an actual SDK2 request to
- * be taken, and the devices are asked in the order they are listed, so the one
- * the user picked is tried before the rest.
- *
- * And the device already selected is asked first and is not moved if it
- * answers: overriding a device that works with whichever other device on the
- * bus happens to reply is how a page invites the user to pick the right device
- * and then throws that choice away. */
-async function findDevice() {
-  const selected = selectedPair();
-  /* a pair the user has since left behind by picking another device is not the
-   * one in use any more, whatever it last answered on */
-  const keep = selected && (!wanted || deviceName(selected.out) === wanted);
-  const inUse = wanted || (selected ? deviceName(selected.out) : null);
-  const groups = groupPorts();
-  /* the device to ask about goes first, the rest keep the order the browser
-   * lists them in (the sort is stable, so only that one moves) */
-  if (inUse) groups.sort((a, b) => (b.name === inUse ? 1 : 0) - (a.name === inUse ? 1 : 0));
-
-  const ordered = [];
-  if (keep) ordered.push({ ...selected, first: true });
-  for (const device of groups) {
-    for (const pair of pairsOf(device)) {
-      if (keep && pair.out.id === selected.out.id && pair.input.id === selected.input.id) continue;
-      ordered.push(pair);
-    }
-  }
-
-  /* Something that answered the identity request but not an SDK2 one.  It is
-   * kept in case nothing better turns up, because a device that answers at all
-   * beats no device -- but it is not adopted silently, since its family id in
-   * the request header is what makes every later request vanish. */
-  let answeredOnly = null;
-
-  for (const pair of ordered) {
-    const found = await probe(pair.first ? 1500 : 600, pair);
-    if (!found) continue;
-    family = found.family;
-    if (!await speaksSdk2(pair)) {
-      if (!answeredOnly) answeredOnly = { pair, found };
-      continue;
-    }
-    adopt(pair, found);
-    return true;
-  }
-
-  if (answeredOnly) {
-    adopt(answeredOnly.pair, answeredOnly.found);
-    log('That device answered the identity request but not an SDK2 one, so it is probably not a ' +
-        'logue unit. Its family id is in every request now, which is why the slots will read empty.', 'err');
-    return true;
-  }
-  family = null;
-  setState('no device');
-  log('No SDK2 device answered on any port pair -- check it is plugged in and awake.', 'err');
-  return false;
-}
-
-/* The pair the page is on, or null if it has none or the ports behind it have
- * gone (a device unplugged leaves the pair naming ports that no longer exist).
- * Unlike openPorts() this does not throw: a search starts before any pair has
- * to make sense. */
-function selectedPair() {
-  if (!midi || !current) return null;
-  const out = midi.outputs.get(current.out.id);
-  const input = midi.inputs.get(current.input.id);
-  return out && input ? { out, input } : null;
-}
-
-/* Whether the thing on this pair speaks the SDK2 user-module protocol at all.
- *
- * This is what tells a logue device apart from another KORG device: the
- * identity and search requests are universal, so anything from a synth to an
- * audio interface's control port answers them, but only an SDK2 device answers
- * the module info request.  Asking about a module it may not have is still an
- * answer -- the module id comes back on its own -- so a reply of any kind
- * proves the protocol is spoken. */
-async function speaksSdk2(pair) {
-  try {
-    const reply = await send([0xF0, ...header(), MSG.USER_MODULE_INFO_REQUEST, MODULES.osc.id, 0xF7],
-                             1500, (d) => isSdk2(d) && d[6] === MSG.USER_MODULE_INFO, pair);
-    return !!payloadOf(reply);
-  } catch (e) {
-    return false;
-  }
-}
-
-/* Take this pair: it is the device, so the page is on it from now on. */
-function adopt(pair, found) {
-  family = found.family;
-  current = { out: pair.out, input: pair.input };
-  setState('device ' + hex(found.family, 2), 'live');
-  wanted = deviceName(pair.out);
-  const index = devices.findIndex((d) => d.name === wanted);
-  if (index >= 0) $('device').value = String(index);
-  log('Device found: ' + deviceName(pair.out) + '  (' + pair.out.name + ' / ' +
-      pair.input.name + ')');
-  showDevice(found);
-}
-
-async function inquireIfNeeded() {
-  if (family === null) {
-    if (!midi) fail('Connect MIDI first.');
-    await inquire();
-  }
-}
-
-/* { present, header } -- a slot can be in use and still not yield a header we
- * can read, and saying "empty" about that would be a lie. */
-/* What the device knows about one module, or null if it did not answer.
- *
- * This is the only honest way to ask whether a module exists, and it has to be
- * asked: a slot status request is answered for ANY module id, so an NTS-1 mkII
- * reports all 50 of a genericfx module it does not have as free, and a scan of
- * one looks like a healthy empty module rather than a mistake.  A module info
- * request comes back with a payload only for modules the device actually has --
- * the module id alone means there is no such module -- and the last four bytes
- * of that payload are its slot count.
- *
- * Silence is not an answer: null means the device said nothing, which is not
- * the same as "no such module", so callers carry on rather than refuse. */
-async function moduleInfo(moduleName, timeoutMs) {
-  if (!midi || family === null) return null;      // not connected: nothing to ask
-  const module = MODULES[moduleName].id;
-  let reply;
-  try {
-    reply = await send([0xF0, ...header(), MSG.USER_MODULE_INFO_REQUEST, module, 0xF7],
-                       timeoutMs || 2000,
-                       (d) => isSdk2(d) && d[6] === MSG.USER_MODULE_INFO);
-  } catch (e) {
-    return null;
-  }
-  const body = payloadOf(reply);
-  if (!body || body.id !== MSG.USER_MODULE_INFO) return null;
-  /* the module id on its own: the device has no such module.  This is an
-   * answer, and has to stay distinct from the null above, which is silence. */
-  if (body.payload.length <= 1) return { present: false, slots: 0 };
-  const host = Uint8Array.from(midiToHost(body.payload.slice(1)));
-  const slots = host.length >= 4
-    ? new DataView(host.buffer, host.byteOffset + host.length - 4).getUint32(0, true) : 0;
-  return { present: true, slots };
-}
-
-async function requireModule(moduleName) {
-  const info = await moduleInfo(moduleName);
-  if (info === null || info.present) return info;   // unknown, or there: carry on
-  const have = [];
-  for (const name of Object.keys(MODULES)) {
-    const other = await moduleInfo(name);
-    if (other && other.present) have.push(name);
-  }
-  fail(moduleName + ' is module ' + MODULES[moduleName].id +
-       ', and this device has no such module' +
-       (have.length ? ' -- it has ' + have.join(', ') + '.' : '.'));
-}
-
-async function slotStatus(moduleName, slot, timeoutMs) {
-  await inquireIfNeeded();
-  const module = MODULES[moduleName].id;
-  const reply = await send([0xF0, ...header(), MSG.USER_SLOT_STATUS_REQUEST, module, slot, 0xF7],
-                           timeoutMs || 2000,
-                           (d) => isSdk2(d) && d[6] === MSG.USER_SLOT_STATUS);
-  const body = payloadOf(reply);
-  if (!body || body.id !== MSG.USER_SLOT_STATUS) throw new Error('unexpected reply');
-  if (body.payload.length <= 2) return { present: false, header: null };
-  /* The three bytes before the data are the module id, the slot id and a
-   * dummy byte the message's own documentation admits is not documented. */
-  const host = Uint8Array.from(midiToHost(body.payload.slice(3)));
-  return { present: true, header: readUnitHeader(host) };
-}
-
-/* A unit file is an ARM ELF with the header in a .unit_header section; the
- * device, when asked about a filled slot, answers with the header struct on
- * its own.  Both readings are offered here and the one that makes sense wins:
- * an ELF read as a header has a header_size of 0x464c457f, which is not a size
- * any unit could have. */
 function readUnitHeader(bytes) {
   const direct = parseUnitHeader(bytes, 0);
   if (direct) return direct;
@@ -894,12 +468,12 @@ function parseUnitHeader(bytes, offset) {
   const target = view.getUint32(4, true) & 0xFFFF;
   const platformId = target >> 8;
   const moduleId = target & 0xFF;
-  /* A header declares its own size and the header is the smallest thing a
-   * unit file can be, so anything outside those bounds is some other data. */
+  /* The declared size and module/platform must be plausible. */
   if (headerSize < UNIT_HEADER_SIZE || headerSize % 4 !== 0 || headerSize > bytes.length - offset) return null;
   if (!MODULE_BY_ID[moduleId] || !PLATFORMS[platformId]) return null;
+  /* The descriptors must fit the declared header size. */
   const numParams = view.getUint32(0x34, true);
-  if (numParams > (headerSize - UNIT_HEADER_SIZE) / 32) return null;
+  if (numParams > (headerSize - UNIT_HEADER_SIZE) / UNIT_PARAM_SIZE) return null;
   return {
     headerSize, target, moduleId, platformId,
     api: view.getUint32(8, true),
@@ -945,30 +519,1838 @@ function describe(header) {
   return header.name + '  [' + platform + ' ' + module +
     ', dev ' + hex(header.devId, 8) + ' unit ' + hex(header.unitId, 8) +
     ', v' + ((header.version >> 16) & 0xFF) + '.' + ((header.version >> 8) & 0xFF) + '.' + (header.version & 0xFF) +
-    /* the field already accounts for the param descriptors -- the device echoes
-     * back exactly this many bytes and the params are among them -- so adding
-     * numParams * 32 on top would count them twice */
+    /* The header size already includes the parameter descriptors. */
     ', ' + header.numParams + ' params, ' + header.headerSize + 'B header]';
+}
+
+/* A unit travels behind an 8-byte frame: little-endian length and the CRC32 of
+ * the unit bytes. */
+function packUnit(bytes) {
+  const host = new Uint8Array(8 + bytes.length);
+  const view = new DataView(host.buffer);
+  const crc = crc32(bytes);
+  view.setUint32(0, bytes.length, true);
+  view.setUint32(4, crc, true);
+  host.set(bytes, 8);
+  return { host, length: bytes.length, crc };
+}
+
+/* Read a unit from a File or plain bytes and identify it from its header. */
+async function readUnit(source, name) {
+  let label = name;
+  let contents = source;
+  if (source && typeof source.arrayBuffer === 'function') {          // File / Blob
+    label = label || source.name;
+    contents = await source.arrayBuffer();
+  }
+  const bytes = toBytes(contents);
+  const header = readUnitHeader(bytes);
+  if (!header) {
+    throw new LogueError('bad-file',
+      'No unit header in ' + (label || 'that file') + ' -- is it a .nts1mkiiunit or .nts3unit?');
+  }
+  return { name: label || header.name, bytes, header };
+}
+
+/* Which module bank a unit belongs in, from the unit's own header. */
+function moduleOf(header) {
+  const module = MODULE_BY_ID[header && header.moduleId];
+  if (!module) {
+    throw new LogueError('bad-file', 'That unit is for module id ' +
+      hex((header && header.moduleId) || 0, 2) + ', which is not a logue user module.');
+  }
+  return module;
+}
+
+function platformOf(header) {
+  return PLATFORMS[header && header.platformId] || null;
+}
+
+/* Every SDK2 answer is prefixed with the same header the request was. */
+function isSdk2(data, family) {
+  return data.length >= 8 && family !== null &&
+         data[1] === KORG && data[2] === 0x30 && data[3] === 0x00 && data[4] === 0x01 && data[5] === family;
+}
+
+/* [F0, 42, 30, 00, 01, family, id, ...payload, F7] -> id and payload. */
+function payloadOf(data, family) {
+  if (!isSdk2(data, family)) return null;
+  return { id: data[6], payload: data.slice(7, data.length - 1) };
+}
+
+/* A completion or error is an answer, not a timeout. */
+const isStatusReply = (family) => (d) => isSdk2(d, family) && d[6] >= 0x23 && d[6] <= 0x2F;
+
+/* ----------------------------------------------------------------- probes */
+
+/* Identity first; some units answer KORG's search instead. */
+const isIdentityReply = (d) => d.length > 8 && d[1] === 0x7E && d[3] === 0x06 && d[4] === 0x02;
+const isSearchReply = (d) => d.length > 8 && d[1] === KORG && d[2] === 0x50 && d[3] === 0x01;
+
+/* ------------------------------------------------------------------ class */
+
+/* Per-answer timeouts in milliseconds; the read-back after an upload gets
+ * longer than a scan slot. */
+const DEFAULT_TIMEOUTS = {
+  inquire:    1500,   // identity or search probe on a pair already known good
+  probe:       600,   // ...and on one of the other candidates
+  moduleInfo: 2000,
+  slot:       2000,
+  clear:      3000,
+  packet:     8000,
+  verify:     6000,
+};
+
+class Logue {
+  /* `access` is the transport; `log(text, cls)` is progress, and `onStatus`
+   * receives connection-state changes for a page to render. */
+  constructor({ access, log = () => {}, onStatus = () => {}, autoRelocate = true, autoFind = true, timeouts = {} } = {}) {
+    if (!access) throw new LogueError('no-access', 'A transport is required.');
+    this.access = access;
+    this.log = log;
+    this.onStatus = onStatus;
+    this.autoFind = autoFind;
+    this.timeouts = { ...DEFAULT_TIMEOUTS, ...timeouts };
+    this.family = null;      // device family id, learned from the inquiry reply
+    this.wanted = null;      // the device the user picked, when they picked one
+    this.current = null;     // { outId, inputId } the conversation is on
+    this.pending = null;     // { resolve, reject, timer } for the reply in flight
+    this.reader = null;      // the input whose onmidimessage is the current reader
+    this.relocating = null;
+
+    /* A port change invalidates the learned family id, which is in every
+     * request header. Re-locate the device, coalescing replug events. */
+    this.access.onchange(() => {
+      this.family = null;
+      this.onStatus('ports-changed');
+      this.log('MIDI ports changed; looking for the device again.');
+      if (!autoRelocate) return;
+      clearTimeout(this.relocating);
+      this.relocating = setTimeout(() => { this.findDevice().catch(() => {}); }, 400);
+    });
+  }
+
+  get connected() {
+    return this.selectedPair() !== null;
+  }
+
+  /* The devices on offer: one entry per device with both its jacks. Pairing
+   * every output with every input would list combinations that are not a
+   * device. */
+  listDevices() {
+    const { outputs, inputs } = this.access.ports();
+    const byName = new Map();
+    const entry = (port) => {
+      const name = deviceName(port);
+      let found = byName.get(name);
+      if (!found) byName.set(name, found = { name, outs: [], ins: [] });
+      return found;
+    };
+    for (const out of outputs) entry(out).outs.push(out);
+    for (const input of inputs) entry(input).ins.push(input);
+    /* only a device that has both can be talked to at all */
+    return Array.from(byName.values()).filter((d) => d.outs.length && d.ins.length);
+  }
+
+  /* The current pair, or null when it has no ports behind it. Does not throw:
+   * a search starts before a pair has to make sense. */
+  selectedPair() {
+    if (!this.access || !this.current) return null;
+    const { outputs, inputs } = this.access.ports();
+    const out = outputs.find((o) => o.id === this.current.outId);
+    const input = inputs.find((i) => i.id === this.current.inputId);
+    return out && input ? { out, input } : null;
+  }
+
+  /* The pair to talk on, or an explicitly chosen candidate (probing must not
+   * disturb the pair in use). */
+  openPorts(chosen) {
+    const pair = chosen || this.selectedPair();
+    if (!pair) throw new LogueError('no-device', 'No MIDI device selected. Connect first.');
+    return { out: pair.out, input: pair.input };
+  }
+
+  /* Send one message and resolve with the matching reply.
+   *
+   * `expect` is required: a late reply must not satisfy the next request. Long
+   * SysEx may arrive in pieces, so bytes are collected until F7; realtime
+   * bytes are skipped. One request is in flight at a time. */
+  send(message, timeoutMs, expect, ports) {
+    const { out, input } = this.openPorts(ports);
+    /* The reader must stay on the jack in use. */
+    if (this.reader && this.reader !== input) this.reader.onmidimessage = null;
+    this.reader = input;
+    return new Promise((resolve, reject) => {
+      if (this.pending) {
+        clearTimeout(this.pending.timer);
+        this.pending.reject(new Error('superseded by a newer request'));
+      }
+      /* Count messages that arrive while waiting for another; the count says a
+       * late reply exists without filling the log. */
+      let strays = 0;
+      const done = (settle, value) => {
+        if (strays) this.log('  ' + strays + ' other message' + (strays === 1 ? '' : 's') +
+                             ' arrived while waiting, so a reply may be coming in late.');
+        settle(value);
+      };
+      const timer = setTimeout(() => {
+        this.pending = null;
+        done(reject, new LogueError('no-reply', 'no reply after ' + ((timeoutMs || 5000) / 1000) + 's'));
+      }, timeoutMs || 5000);
+      this.pending = { resolve: (m) => done(resolve, m), reject, timer };
+      const received = [];                // the message being put back together
+      input.onmidimessage = (event) => {
+        for (const byte of event.data) {
+          if (byte >= 0xF8) continue;     // clock, start/stop, active sensing, reset
+          if (byte === 0xF0) { received.length = 0; received.push(byte); continue; }
+          if (!received.length) continue; // the tail of a message this reader joined late
+          received.push(byte);
+          if (byte !== 0xF7) continue;
+          const message = Uint8Array.from(received);
+          received.length = 0;
+          if (expect && !expect(message)) {
+            if (this.pending) this.log('ignored a stray ' + hex(message[1], 2) + ' ' + hex(message[2] || 0, 2) + ' message');
+            continue;
+          }
+          if (!this.pending) continue;
+          const slot = this.pending;
+          this.pending = null;
+          clearTimeout(slot.timer);
+          slot.resolve(message);
+          return;
+        }
+      };
+      out.send(message);
+    });
+  }
+
+  /* Common SDK2 header: F0 42 30 00 01 <family>. */
+  header() {
+    if (this.family === null) throw new LogueError('no-device', 'Not inquired yet.');
+    return [KORG, 0x30, 0x00, 0x01, this.family];
+  }
+
+  /* Ask one pair whether it speaks SDK2. A device's own jacks are tried in
+   * combination; pairings across two devices are never tried. */
+  async probe(timeoutMs, ports) {
+    const requests = [
+      [[0xF0, 0x7E, 0x00, 0x06, 0x01, 0xF7], isIdentityReply],   // identity request
+      [[0xF0, KORG, 0x50, 0x00, 0x55, 0xF7], isSearchReply],     // search device
+    ];
+    for (const [request, matches] of requests) {
+      let reply;
+      try {
+        reply = await this.send(request, timeoutMs, matches, ports);
+      } catch (e) {
+        continue;
+      }
+      /* Identity replies carry the KORG id one byte further along; both put the
+       * family id low byte at [6]. */
+      const identity = reply[1] === 0x7E;
+      if ((identity ? reply[5] : reply[1]) !== KORG || reply[6] > 0x7F) continue;
+      return {
+        family: reply[6],
+        major: (reply[13] << 7) | reply[12],
+        minor: (reply[11] << 7) | reply[10],
+        identity,
+      };
+    }
+    return null;
+  }
+
+  showDevice(found) {
+    this.log('Device answered (' + (found.identity ? 'identity' : 'search') + ' reply), family ' +
+             hex(found.family, 2) + ', SDK ' + found.major + '.' + found.minor + '.', 'ok');
+    this.onStatus('found', found);
+  }
+
+  async inquire() {
+    const ports = this.openPorts();
+    this.family = null;
+    const found = await this.probe(this.timeouts.inquire, ports);
+    if (!found) {
+      /* The device that was here no longer answers on this pair. */
+      this.family = null;
+      this.onStatus('none');
+      throw new LogueError('no-device', 'No SDK2 reply on these ports.');
+    }
+    this.family = found.family;
+    this.showDevice(found);
+    return found;
+  }
+
+  /* Find a device when none is selected, so a caller need not connect first. */
+  async inquireIfNeeded() {
+    if (this.family !== null) return;
+    if (!this.connected && this.autoFind) await this.findDevice();
+    if (!this.connected) throw new LogueError('no-device', 'Not connected to a device yet.');
+    await this.inquire();
+  }
+
+  /* Find the device.
+   *
+   * Probing a candidate must not move the selection, or a reply already in
+   * flight lands on the wrong pair and is lost. The winner must answer an SDK2
+   * request, not merely identity: any KORG device answers identity, but the
+   * wrong family id makes every later request vanish. Order: the device in
+   * use, known NTS names, then the rest. */
+  async findDevice({ name } = {}) {
+    this.onStatus('looking');
+    const selected = this.selectedPair();
+    /* A pair left behind by picking another device is not in use. */
+    const inUse = name || this.wanted || (selected ? deviceName(selected.out) : null);
+    const keep = selected && inUse && deviceName(selected.out) === inUse;
+
+    /* Ask the wanted device first, then known names, then the rest. */
+    const rank = (device) => (device.name === inUse ? 0 : (deviceHint(device.name) ? 1 : 2));
+    const groups = this.listDevices().sort((a, b) => rank(a) - rank(b));
+
+    const ordered = [];
+    if (keep) ordered.push({ ...selected, first: true });
+    for (const device of groups) {
+      for (const pair of this.pairsOf(device)) {
+        if (keep && pair.out.id === selected.out.id && pair.input.id === selected.input.id) continue;
+        ordered.push(pair);
+      }
+    }
+
+    /* Answers identity but not SDK2: keep it as a last resort, but do not adopt
+     * it silently -- its family id would make every later request vanish. */
+    let answeredOnly = null;
+
+    for (const pair of ordered) {
+      const found = await this.probe(pair.first ? this.timeouts.inquire : this.timeouts.probe, pair);
+      if (!found) continue;
+      this.family = found.family;
+      if (!await this.speaksSdk2(pair)) {
+        if (!answeredOnly) answeredOnly = { pair, found };
+        continue;
+      }
+      return this.adopt(pair, found);
+    }
+
+    if (answeredOnly) {
+      const device = this.adopt(answeredOnly.pair, answeredOnly.found);
+      this.log('That device answered the identity request but not an SDK2 one, so it is probably not a ' +
+               'logue unit. Its family id is in every request now, which is why the slots will read empty.', 'err');
+      return device;
+    }
+    this.family = null;
+    this.onStatus('none');
+    this.log('No SDK2 device answered on any port pair -- check it is plugged in and awake.', 'err');
+    return null;
+  }
+
+  /* The ways one device can be talked to: its own jacks, pairwise. */  pairsOf(device) {
+    const pairs = [];
+    for (const out of device.outs) {
+      for (const input of device.ins) pairs.push({ out, input, device });
+    }
+    return pairs;
+  }
+
+  /* Take this pair; the session is on it from now on. */
+  adopt(pair, found) {
+    this.family = found.family;
+    this.current = { outId: pair.out.id, inputId: pair.input.id };
+    this.wanted = deviceName(pair.out);
+    this.log('Device found: ' + this.wanted + '  (' + pair.out.name + ' / ' + pair.input.name + ')');
+    this.showDevice(found);
+    return this.listDevices().find((d) => d.name === this.wanted) || null;
+  }
+
+  /* Move onto a device the caller picked, as offered by listDevices(). */  async use(deviceOrName) {
+    const name = typeof deviceOrName === 'string' ? deviceOrName : deviceOrName && deviceOrName.name;
+    this.wanted = name || null;
+    this.current = null;               // nothing is known about this one yet
+    this.family = null;
+    return this.findDevice({ name });
+  }
+
+  /* Whether this pair speaks the SDK2 user-module protocol.
+   *
+   * Identity/search is universal across KORG devices; only SDK2 answers module
+   * info. A module the device lacks still answers, with the id alone. */
+  async speaksSdk2(pair) {
+    try {
+      const reply = await this.send([0xF0, ...this.header(), MSG.USER_MODULE_INFO_REQUEST, MODULES.osc.id, 0xF7],
+                                    this.timeouts.inquire, (d) => isSdk2(d, this.family) && d[6] === MSG.USER_MODULE_INFO, pair);
+      return !!payloadOf(reply, this.family);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* Module info: present/absent and slot count, or null on silence. Unlike
+   * slot status, this can tell an absent module from an empty one. */
+  async moduleInfo(moduleName, timeoutMs) {
+    if (!this.access || this.family === null) return null;   // nothing to ask yet
+    const module = MODULES[moduleName].id;
+    let reply;
+    try {
+      reply = await this.send([0xF0, ...this.header(), MSG.USER_MODULE_INFO_REQUEST, module, 0xF7],
+                              timeoutMs || this.timeouts.moduleInfo,
+                              (d) => isSdk2(d, this.family) && d[6] === MSG.USER_MODULE_INFO);
+    } catch (e) {
+      return null;
+    }
+    const body = payloadOf(reply, this.family);
+    if (!body || body.id !== MSG.USER_MODULE_INFO) return null;
+    /* The id alone means no such module; silence is the null above. */
+    if (body.payload.length <= 1) return { present: false, slots: 0 };
+    const host = Uint8Array.from(midiToHost(body.payload.slice(1)));
+    const slots = host.length >= 4
+      ? new DataView(host.buffer, host.byteOffset + host.length - 4).getUint32(0, true) : 0;
+    return { present: true, slots };
+  }
+
+  /* Throws when the device says the module is absent; null means silence. */
+  async requireModule(moduleName) {
+    if (!MODULES[moduleName]) throw new LogueError('bad-module', 'No such logue module: ' + moduleName);
+    const info = await this.moduleInfo(moduleName);
+    if (info === null || info.present) return info;   // unknown, or there: carry on
+    const have = [];
+    for (const name of Object.keys(MODULES)) {
+      const other = await this.moduleInfo(name);
+      if (other && other.present) have.push(name);
+    }
+    throw new LogueError('module-missing',
+      moduleName + ' is module ' + MODULES[moduleName].id +
+      ', and this device has no such module' +
+      (have.length ? ' -- it has ' + have.join(', ') + '.' : '.'));
+  }
+
+  /* { present, header } -- used does not always mean a readable header. */
+  async slotStatus(moduleName, slot, timeoutMs) {
+    await this.inquireIfNeeded();
+    const module = MODULES[moduleName].id;
+    const reply = await this.send([0xF0, ...this.header(), MSG.USER_SLOT_STATUS_REQUEST, module, slot, 0xF7],
+                                  timeoutMs || this.timeouts.slot,
+                                  (d) => isSdk2(d, this.family) && d[6] === MSG.USER_SLOT_STATUS);
+    const body = payloadOf(reply, this.family);
+    if (!body || body.id !== MSG.USER_SLOT_STATUS) throw new LogueError('no-reply', 'unexpected reply');
+    if (body.payload.length <= 2) return { present: false, header: null };
+    /* Module id, slot id, then a dummy byte. */
+    const host = Uint8Array.from(midiToHost(body.payload.slice(3)));
+    return { present: true, header: readUnitHeader(host) };
+  }
+
+  /* Walk every slot of a module once, calling `onSlot(row)` as each resolves.
+   * Three unanswered slots in a row stop the walk; the rest are marked skipped
+   * rather than reported empty. */
+  async scan(moduleName, options = {}) {
+    /* A disconnected device is 'no-device', not an empty module. */
+    await this.inquireIfNeeded();
+    const known = await this.requireModule(moduleName);
+    if (known === null) {
+      throw new LogueError('no-reply', 'the device did not answer the ' + moduleName + ' question, ' +
+        'so its slots cannot be read');
+    }
+    return this.walk(moduleName, { ...options, known });
+  }
+
+  async walk(moduleName, { onSlot, timeoutMs, known } = {}) {
+    const count = MODULES[moduleName].slots;
+    if (known && known.slots && known.slots !== count) {
+      this.log('note: the device reports ' + known.slots + ' ' + moduleName + ' slots, not ' + count, 'err');
+    }
+
+    const rows = [];
+    const emit = (row) => { rows.push(row); if (onSlot) onSlot(row); };
+    let missed = 0;
+    let stopped = false;
+
+    for (let slot = 0; slot < count; slot++) {
+      const row = { slot, present: null, header: null, answered: false, skipped: false, error: null };
+      try {
+        const status = await this.slotStatus(moduleName, slot, timeoutMs);
+        missed = 0;
+        row.answered = true;
+        row.present = status.present;
+        row.header = status.header;
+      } catch (e) {
+        row.error = e;
+        if (++missed >= 3) {
+          stopped = true;
+          emit(row);
+          for (let rest = slot + 1; rest < count; rest++) {
+            emit({ slot: rest, present: null, header: null, answered: false, skipped: true, error: null });
+          }
+          break;
+        }
+      }
+      emit(row);
+    }
+
+    return {
+      module: moduleName,
+      count,
+      rows,
+      slots: known.slots,
+      answered: rows.filter((r) => r.answered).length,
+      filled: rows.filter((r) => r.present).length,
+      stopped,
+    };
+  }
+
+  /* Clear one slot; throws unless the device reports completion. */
+  async clear(moduleName, slot, timeoutMs) {
+    await this.inquireIfNeeded();
+    const reply = await this.send([0xF0, ...this.header(), MSG.CLEAR_USER_SLOT, MODULES[moduleName].id, slot, 0xF7],
+                                  timeoutMs || this.timeouts.clear, isStatusReply(this.family));
+    const status = statusOf(reply, this.family);
+    if (status !== 0x23) {
+      throw new LogueError('rejected', statusText(status), { status, statusText: statusText(status) });
+    }
+    return true;
+  }
+
+  /* Upload one unit into one slot: length and CRC32 in front, 7-bit packed,
+   * one message per MAX_HOST_DATA_SIZE. Every packet must complete. */
+  async install(bytes, { module, slot, name = 'unit', checkModule = true, timeoutMs } = {}) {
+    if (!MODULES[module]) throw new LogueError('bad-module', 'No such logue module: ' + module);
+    const count = MODULES[module].slots;
+    if (!Number.isInteger(slot) || slot < 0 || slot >= count) {
+      throw new LogueError('bad-slot',
+        'Slot "' + slot + '" is outside ' + module + "'s 0.." + (count - 1) + '.');
+    }
+    await this.inquireIfNeeded();
+    if (checkModule) await this.requireModule(module);
+
+    const moduleId = MODULES[module].id;
+    const { host, crc } = packUnit(bytes);
+
+    /* Floor, not ceiling: an exact multiple still sends the empty last packet. */
+    const sequenceMax = Math.floor(host.length / MAX_HOST_DATA_SIZE);
+    this.log('Uploading ' + name + ' (' + bytes.length + ' bytes, CRC ' + hex(crc, 8) + ') to ' +
+             module + ' slot ' + slot + ' as ' + (sequenceMax + 1) + ' packet(s).');
+
+    for (let sequence = 0; sequence <= sequenceMax; sequence++) {
+      const start = sequence * MAX_HOST_DATA_SIZE;
+      const chunk = host.subarray(start, Math.min(start + MAX_HOST_DATA_SIZE, host.length));
+      const message = [0xF0, ...this.header(), MSG.USER_SLOT_DATA, moduleId, slot, sequence, sequenceMax,
+                       ...hostToMidi(chunk), 0xF7];
+      let reply;
+      try {
+        reply = await this.send(message, timeoutMs || this.timeouts.packet, isStatusReply(this.family));
+      } catch (e) {
+        throw new LogueError(e.code || 'no-reply',
+          'packet ' + sequence + '/' + sequenceMax + ' failed: ' + e.message, { sequence, sequenceMax });
+      }
+      const status = statusOf(reply, this.family);
+      if (status !== 0x23) {
+        const text = statusText(status);
+        throw new LogueError('rejected', 'packet ' + sequence + '/' + sequenceMax + ' rejected: ' + text,
+                             { status, statusText: text, sequence, sequenceMax });
+      }
+      this.log('  packet ' + sequence + '/' + sequenceMax + ' (' + chunk.length + ' bytes) accepted.');
+    }
+    this.log('Installed ' + name + ' into ' + module + ' slot ' + slot + '.', 'ok');
+    return { bytes: bytes.length, crc, packets: sequenceMax + 1 };
+  }
+
+  /* ------------------------------------------------------------- placement */
+
+  /* Read a unit from a File or bytes and identify it from its header. */
+  readUnit(source, name) {
+    return readUnit(source, name);
+  }
+
+  /* Place a unit where it belongs: module from its header, first free slot.
+   * A full module reuses the same-name slot; `slot` aims at one slot. */
+  async place(source, { slot, overwrite = false, replaceSameName = true, verify = true, timeoutMs } = {}) {
+    const unit = source && source.header ? source : await this.readUnit(source);
+    const header = unit.header;
+    const module = moduleOf(header);
+    const count = MODULES[module].slots;
+
+    await this.inquireIfNeeded();
+    await this.requireModule(module);
+
+    const same = (other) => !!other && other.name === header.name;
+    let target;
+    let previous = null;
+    let replaced = false;
+
+    if (slot !== undefined && slot !== null) {
+      if (!Number.isInteger(slot) || slot < 0 || slot >= count) {
+        throw new LogueError('bad-slot',
+          'Slot "' + slot + '" is outside ' + module + "'s 0.." + (count - 1) + '.');
+      }
+      let status;
+      try {
+        status = await this.slotStatus(module, slot, timeoutMs);
+      } catch (e) {
+        throw new LogueError('no-reply', 'slot ' + slot + ' did not answer: ' + e.message);
+      }
+      if (status.present) {
+        previous = status.header;
+        if (!overwrite && !(replaceSameName && same(status.header))) {
+          throw new LogueError('occupied', module + ' slot ' + slot + ' already holds ' +
+            (status.header ? '"' + status.header.name + '"' : 'a unit whose header cannot be read') +
+            '. Pass overwrite to replace it.', { slot, module, previous });
+        }
+        replaced = true;
+      }
+      target = slot;
+      this.log('Placing ' + unit.name + ' in ' + module + ' slot ' + slot +
+               (replaced ? ' (replacing ' + (previous ? '"' + previous.name + '"' : 'an unreadable unit') + ')' : '') + '.');
+    } else {
+      const found = await this.scan(module, { timeoutMs });
+      const free = found.rows.find((row) => row.answered && row.present === false);
+      if (free) {
+        target = free.slot;
+      } else {
+        /* A stopped walk says nothing about slots it never asked. */
+        if (found.stopped || found.answered === 0) {
+          throw new LogueError('no-reply',
+            'only ' + found.answered + ' of ' + count + ' ' + module + ' slots answered, so there is no ' +
+            'telling which are free. Nothing was written.');
+        }
+        const match = found.rows.find((row) => row.present && same(row.header));
+        if (match && replaceSameName) {
+          target = match.slot;
+          previous = match.header;
+          replaced = true;
+        } else {
+          throw new LogueError('no-free-slot',
+            'all ' + count + ' ' + module + ' slots are taken' +
+            (match ? '' : ', and none holds "' + header.name + '"') + '. Nothing was written.');
+        }
+      }
+      this.log('Placing ' + unit.name + ' in ' + module + ' slot ' + target +
+               (replaced ? ' (replacing "' + previous.name + '")' : '') + '.');
+    }
+
+    const written = await this.install(unit.bytes, {
+      module, slot: target, name: unit.name, checkModule: false,
+      ...(timeoutMs ? { timeoutMs } : {}),
+    });
+
+    /* Read back after the device has finished writing the upload. */
+    let verified = false;
+    if (verify) {
+      try {
+        const status = await this.slotStatus(module, target, this.timeouts.verify);
+        verified = !!status.header && status.header.name === header.name;
+      } catch (e) {
+        verified = false;
+      }
+      if (!verified) this.log('The device did not report that unit back for ' + module + ' slot ' + target + '.', 'err');
+    }
+
+    return {
+      module, slot: target, name: unit.name,
+      bytes: written.bytes, crc: written.crc, packets: written.packets,
+      replaced, previous, verified, header,
+    };
+  }
+
+
+}
+
+function statusOf(reply, family) {
+  const body = payloadOf(reply, family);
+  return body ? body.id : -1;
+}
+
+return { DEFAULT_TIMEOUTS, DEVICE_HINTS, KORG, Logue, LogueError, MAX_HOST_DATA_SIZE, MODULES, MODULE_BY_ID, MSG, PLATFORMS, STATUS, UNIT_HEADER_SIZE, UNIT_PARAM_SIZE, ascii, crc32, describe, deviceHint, deviceName, hex, hostToMidi, isIdentityReply, isSearchReply, isStatusReply, midiToHost, moduleOf, packUnit, parseUnitHeader, payloadOf, platformOf, readUnit, readUnitHeader, sectionOffset, statusText, toBytes };
+})();
+const __prologue = (() => {
+'use strict';
+const { KORG, LogueError, crc32, deviceName, hex, hostToMidi, midiToHost, statusText, toBytes } = { ...__logue };
+/* KORG logue SDK v1 client: original NTS-1 (.ntkdigunit), prologue
+ * (.prlgunit) and minilogue xd (.mnlgxdunit).
+ *
+ * The wire protocol is the one used by KORG logue-cli, reconstructed from its
+ * debug output and responses from an original NTS-1 (system 1.20, API 1.1-0):
+ *
+ *   search device     F0 42 50 00 55 F7
+ *   API version       F0 42 30 00 01 <family> 17 F7  -> 47 platform maj min pat
+ *   module info       F0 42 30 00 01 <family> 18 <mod> F7 -> 48 <mod> 00 <packed>
+ *   slot status       F0 42 30 00 01 <family> 19 <mod> <slot> F7 -> 49 <mod> <slot> [00 <packed>]
+ *   load unit         F0 42 30 00 01 <family> 4A <mod> <slot> <packed> F7 -> 23
+ *   clear slot        F0 42 30 00 01 <family> 1B <mod> <slot> F7 -> 23
+ *   clear module      F0 42 30 00 01 <family> 1D <mod> F7 -> 23
+ *
+ * Multi-byte values are 7-bit packed (7 host bytes -> 8 MIDI bytes, first
+ * MIDI byte holds the high bits of the next seven). Module info carries three
+ * uint32s (max_payload_size, max_load_size, slot_count). A loaded unit is a
+ * size+crc32 frame followed by 1024-byte header + payload.bin + 132 zero
+ * signature bytes.
+ */
+
+const PLATFORMS = {
+  1: 'prologue',
+  2: 'minilogue-xd',
+  3: 'nutekt-digital',
+};
+const PLATFORM_IDS = {
+  prologue: 1,
+  'minilogue-xd': 2,
+  'nutekt-digital': 3,
+};
+
+const MODULE_IDS = {
+  global: 0, modfx: 1, delfx: 2, revfx: 3, osc: 4,
+};
+const MODULE_NAMES = {
+  0: 'global', 1: 'modfx', 2: 'delfx', 3: 'revfx', 4: 'osc',
+};
+/* Used only when a module info query is unavailable. */
+const MODULE_SLOTS = { modfx: 16, delfx: 8, revfx: 8, osc: 16 };
+
+const MSG = {
+  SEARCH_REQUEST: 0x50,
+  USER_API_VERSION_REQUEST: 0x17,
+  USER_API_VERSION: 0x47,
+  USER_MODULE_INFO_REQUEST: 0x18,
+  USER_MODULE_INFO: 0x48,
+  USER_SLOT_STATUS_REQUEST: 0x19,
+  USER_SLOT_STATUS: 0x49,
+  USER_SLOT_DATA: 0x4A,
+  CLEAR_SLOT: 0x1B,
+  CLEAR_MODULE: 0x1D,
+};
+
+const USER_PRG_HEADER_SIZE = 0x400;    // 1024 bytes
+const USER_PRG_SIG_SIZE = 0x84;        // 132 zero bytes appended
+const USER_PRG_PARAM_COUNT = 6;
+const USER_PRG_PARAM_SIZE = 16;        // int8 min, int8 max, uint8 type, char name[13]
+const USER_API_VERSION = 0x00010100;
+
+const SEARCH_REQUEST = [0xF0, KORG, 0x50, 0x00, 0x55, 0xF7];
+const SLOT_HEADER_BYTES = 36;                 // target..num_param, without params
+const STATUS_OK = 0x23;
+
+/* ------------------------------------------------------------- versions */
+
+function parseVersion(text) {
+  const match = /^(\d+)\.(\d+)(?:-(\d+))?$/.exec(String(text || '').trim());
+  if (!match) {
+    throw new LogueError('bad-manifest', 'Version "' + text + '" is not MAJOR.MINOR-PATCH.');
+  }
+  const major = Number(match[1]);
+  const minor = Number(match[2]);
+  const patch = Number(match[3] || 0);
+  if (major > 99 || minor > 99 || patch > 99) {
+    throw new LogueError('bad-manifest', 'Version components must be 0..99: "' + text + '".');
+  }
+  return ((major & 0x7f) << 16) | ((minor & 0x7f) << 8) | (patch & 0x7f);
+}
+
+function formatVersion(value) {
+  const major = (value >> 16) & 0x7f;
+  const minor = (value >> 8) & 0x7f;
+  const patch = value & 0x7f;
+  return major + '.' + String(minor).padStart(2, '0') + '-' + patch;
+}
+
+const ascii = (text, max) => {
+  const out = new Uint8Array(max + 1);
+  const source = String(text == null ? '' : text);
+  for (let i = 0; i < max && i < source.length; i++) out[i] = source.charCodeAt(i) & 0x7f;
+  return out;
+};
+
+const readAscii = (bytes, offset, length) => {
+  let text = '';
+  for (let i = 0; i < length; i++) {
+    const b = bytes[offset + i];
+    if (!b) break;
+    if (b >= 0x20 && b < 0x7f) text += String.fromCharCode(b);
+  }
+  return text;
+};
+
+/* -------------------------------------------------------------- manifest */
+
+/* Parameter kind byte from the SDK:
+ *   0 = percent, 1 = percent bipolar, 2 = select.
+ * logue-cli decides from the manifest's unit and range: "%" with a negative
+ * minimum is bipolar, "%" otherwise is percent, anything else is select. */
+function paramType(min, unit) {
+  if (String(unit || '').trim() === '%') return min < 0 ? 1 : 0;
+  return 2;
+}
+
+/* Parse and validate a manifest (the object with a "header" member, or the
+ * header object itself). Returns a normalized copy. */
+function parseManifest(input) {
+  const source = typeof input === 'string' ? JSON.parse(input) : input;
+  const header = source && source.header ? source.header : source;
+  if (!header || typeof header !== 'object') {
+    throw new LogueError('bad-manifest', 'No header object in manifest.');
+  }
+  const platformName = String(header.platform || '').toLowerCase();
+  const platform = PLATFORM_IDS[platformName];
+  if (!platform) {
+    throw new LogueError('bad-manifest', 'Unknown platform "' + header.platform + '".');
+  }
+  const moduleName = String(header.module || '').toLowerCase();
+  const module = MODULE_IDS[moduleName];
+  if (module === undefined || module === 0) {
+    throw new LogueError('bad-manifest', 'Unknown module "' + header.module + '".');
+  }
+  const api = parseVersion(header.api);
+  const version = parseVersion(header.version);
+  const devId = Number(header.dev_id || 0) >>> 0;
+  const prgId = Number(header.prg_id || 0) >>> 0;
+  const numParams = Number(header.num_param || 0);
+  if (!Number.isInteger(numParams) || numParams < 0 || numParams > USER_PRG_PARAM_COUNT) {
+    throw new LogueError('bad-manifest', 'num_param must be 0..' + USER_PRG_PARAM_COUNT + '.');
+  }
+  const rawParams = header.params || [];
+  if (!Array.isArray(rawParams)) throw new LogueError('bad-manifest', 'params must be a list.');
+  if (numParams > rawParams.length) {
+    throw new LogueError('bad-manifest', 'num_param is ' + numParams + ' but only ' + rawParams.length + ' params are given.');
+  }
+  const params = [];
+  for (let i = 0; i < numParams; i++) {
+    const entry = rawParams[i];
+    if (!Array.isArray(entry) || entry.length < 3) {
+      throw new LogueError('bad-manifest', 'Parameter descriptor #' + (i + 1) + ' is not [name, min, max, unit].');
+    }
+    const [name, rawMin, rawMax, unit] = entry;
+    const min = Number(rawMin);
+    const max = Number(rawMax);
+    if (!Number.isInteger(min) || !Number.isInteger(max)) {
+      throw new LogueError('bad-manifest', 'Parameter descriptor #' + (i + 1) + ' has non-integer limits.');
+    }
+    if (min < -100 || min > 100 || max < -100 || max > 100 || min > max) {
+      throw new LogueError('bad-manifest',
+        'Parameter descriptor #' + (i + 1) + ' limits out of range (-100..100, min <= max): ' +
+        min + '..' + max + '.');
+    }
+    params.push({
+      name: String(name).slice(0, 12),
+      min, max,
+      type: paramType(min, unit),
+      unit: String(unit || ''),
+    });
+  }
+  return {
+    platform, platformName: PLATFORMS[platform],
+    module, moduleName,
+    target: ((platform & 0x7f) << 8) | (module & 0x7f),
+    api, version, devId, prgId,
+    name: String(header.name || '').slice(0, 13),
+    numParams, params,
+  };
+}
+
+/* ----------------------------------------------------------- unit images */
+
+/* Build the 1024-byte user_prg_header_t from a normalized manifest. */
+function buildHeader(manifest, loadSize) {
+  const bytes = new Uint8Array(USER_PRG_HEADER_SIZE);
+  const view = new DataView(bytes.buffer);
+  view.setUint16(0, manifest.target, true);
+  view.setUint32(2, manifest.api, true);
+  view.setUint32(6, manifest.devId, true);
+  view.setUint32(10, manifest.prgId, true);
+  view.setUint32(14, manifest.version, true);
+  bytes.set(ascii(manifest.name, 13), 18);
+  view.setUint32(32, manifest.numParams, true);
+  manifest.params.forEach((param, i) => {
+    const at = 36 + i * USER_PRG_PARAM_SIZE;
+    view.setInt8(at, param.min);
+    view.setInt8(at + 1, param.max);
+    view.setUint8(at + 2, param.type);
+    bytes.set(ascii(param.name, 12), at + 3);
+  });
+  view.setUint32(1020, loadSize >>> 0, true);
+  return bytes;
+}
+
+/* Build the image the device stores and receives in a 0x4A load:
+ * header (1024) + payload + 132-byte signature area (zero unless supplied). */
+function buildUnitImage(manifestInput, payloadInput, { signature = null } = {}) {
+  const manifest = manifestInput && manifestInput.target !== undefined && manifestInput.platform
+    ? manifestInput : parseManifest(manifestInput);
+  const payload = toBytes(payloadInput);
+  let sig = new Uint8Array(USER_PRG_SIG_SIZE);
+  if (signature) {
+    const given = toBytes(signature);
+    if (given.length !== USER_PRG_SIG_SIZE) {
+      throw new LogueError('bad-manifest', 'Signature must be ' + USER_PRG_SIG_SIZE + ' bytes.');
+    }
+    sig = given;
+  }
+  const header = buildHeader(manifest, payload.length);
+  const image = new Uint8Array(header.length + payload.length + sig.length);
+  image.set(header, 0);
+  image.set(payload, header.length);
+  image.set(sig, header.length + payload.length);
+  return image;
+}
+
+/* Decode the user_prg_header_t fields. Works on a full 1024-byte header or
+ * the 36-byte prefix returned by a slot status reply. */
+function parseHeader(bytesInput) {
+  const bytes = toBytes(bytesInput);
+  if (bytes.length < SLOT_HEADER_BYTES) {
+    throw new LogueError('bad-header', 'A unit header is at least ' + SLOT_HEADER_BYTES + ' bytes.');
+  }
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const target = view.getUint16(0, true);
+  const platform = (target >> 8) & 0x7f;
+  const module = target & 0x7f;
+  const api = view.getUint32(2, true);
+  const devId = view.getUint32(6, true);
+  const prgId = view.getUint32(10, true);
+  const version = view.getUint32(14, true);
+  const name = readAscii(bytes, 18, 13);
+  const numParams = view.getUint32(32, true);
+  const result = {
+    target, platform, platformName: PLATFORMS[platform] || null,
+    module, moduleName: MODULE_NAMES[module] || null,
+    api, devId, prgId, version,
+    versionText: formatVersion(version), name, numParams,
+  };
+  if (bytes.length >= USER_PRG_HEADER_SIZE) {
+    const params = [];
+    for (let i = 0; i < Math.min(numParams, USER_PRG_PARAM_COUNT); i++) {
+      const at = 36 + i * USER_PRG_PARAM_SIZE;
+      params.push({
+        min: view.getInt8(at),
+        max: view.getInt8(at + 1),
+        type: view.getUint8(at + 2),
+        name: readAscii(bytes, at + 3, 12),
+      });
+    }
+    result.params = params;
+    result.loadSize = view.getUint32(1020, true);
+  }
+  return result;
+}
+
+/* --------------------------------------------------------------- zip */
+
+function findEocd(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const lowest = Math.max(0, bytes.length - 0x10000 - 22);
+  for (let i = bytes.length - 22; i >= lowest; i--) {
+    if (view.getUint32(i, true) === 0x06054b50) return i;
+  }
+  throw new LogueError('bad-file', 'Not a ZIP archive (no end of central directory).');
+}
+
+async function inflateRaw(bytes) {
+  if (typeof DecompressionStream !== 'undefined') {
+    try {
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    } catch (e) { /* fall through to node:zlib */ }
+  }
+  const zlib = await import('node:zlib');
+  return new Uint8Array(zlib.inflateRawSync(bytes));
+}
+
+/* Extract every entry of a ZIP file (method 0 stored or 8 deflate). */
+async function unzip(bytesInput) {
+  const bytes = toBytes(bytesInput);
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const eocd = findEocd(bytes);
+  const count = view.getUint16(eocd + 10, true);
+  let at = view.getUint32(eocd + 16, true);
+  const entries = new Map();
+  for (let i = 0; i < count; i++) {
+    if (view.getUint32(at, true) !== 0x02014b50) {
+      throw new LogueError('bad-file', 'Bad ZIP central directory entry.');
+    }
+    const method = view.getUint16(at + 10, true);
+    const compressedSize = view.getUint32(at + 20, true);
+    const nameLen = view.getUint16(at + 28, true);
+    const extraLen = view.getUint16(at + 30, true);
+    const commentLen = view.getUint16(at + 32, true);
+    const localOffset = view.getUint32(at + 42, true);
+    let name = '';
+    for (let j = 0; j < nameLen; j++) name += String.fromCharCode(bytes[at + 46 + j]);
+    at += 46 + nameLen + extraLen + commentLen;
+    if (name.endsWith('/')) continue;
+    if (view.getUint32(localOffset, true) !== 0x04034b50) {
+      throw new LogueError('bad-file', 'Bad ZIP local header for ' + name + '.');
+    }
+    const localName = view.getUint16(localOffset + 26, true);
+    const localExtra = view.getUint16(localOffset + 28, true);
+    const start = localOffset + 30 + localName + localExtra;
+    const raw = bytes.subarray(start, start + compressedSize);
+    let data;
+    if (method === 0) data = Uint8Array.from(raw);
+    else if (method === 8) data = await inflateRaw(raw);
+    else throw new LogueError('bad-file', 'Unsupported ZIP method ' + method + ' for ' + name + '.');
+    entries.set(name, data);
+  }
+  return entries;
+}
+
+/* Read a .ntkdigunit / .prlgunit / .mnlgxdunit archive.
+ * Returns { name, manifest, payload, image }. */
+async function readUnit(source, name) {
+  let label = name;
+  let contents = source;
+  if (source && typeof source.arrayBuffer === 'function') {
+    label = label || source.name;
+    contents = await source.arrayBuffer();
+  }
+  const bytes = toBytes(contents);
+  let entries;
+  try {
+    entries = await unzip(bytes);
+  } catch (e) {
+    throw new LogueError('bad-file', (label || 'That file') + ' is not a unit archive: ' + e.message);
+  }
+  const names = Array.from(entries.keys());
+  const manifestKey = names.find((n) => n.endsWith('manifest.json'));
+  const payloadKey = names.find((n) => n.endsWith('payload.bin'));
+  if (!manifestKey || !payloadKey) {
+    throw new LogueError('bad-file', (label || 'That file') + ' has no manifest.json and payload.bin.');
+  }
+  let raw;
+  try {
+    raw = JSON.parse(new TextDecoder().decode(entries.get(manifestKey)));
+  } catch (e) {
+    throw new LogueError('bad-file', 'manifest.json is not valid JSON: ' + e.message);
+  }
+  const manifest = parseManifest(raw);
+  const payload = entries.get(payloadKey);
+  const image = buildUnitImage(manifest, payload);
+  return { name: label || manifest.name, manifest, payload, image };
+}
+
+/* ----------------------------------------------------------- transport */
+
+/* Search-device reply. Real NTS-1 (system 1.20):
+ * F0 42 50 01 00 55 57 01 00 00 01 00 14 00 F7
+ *   byte 6 = product/family id (also used in the 30 00 01 <id> header)
+ *   bytes 10..13 = version as two 7-bit little-endian pairs (major, minor). */
+function isSearchReply(data) {
+  return !!data && data.length >= 15 && data[0] === 0xF0 && data[1] === KORG &&
+    data[2] === 0x50 && data[3] === 0x01 && data[data.length - 1] === 0xF7;
+}
+
+function isStatusReply(family) {
+  return (data) => !!data && data.length >= 8 && data[0] === 0xF0 &&
+    data[1] === KORG && data[2] === 0x30 && data[3] === 0x00 && data[4] === 0x01 &&
+    data[5] === family && data[6] >= 0x23 && data[6] <= 0x2F &&
+    data[data.length - 1] === 0xF7;
+}
+
+const DEFAULT_TIMEOUTS = {
+  inquire: 1500,
+  probe: 800,
+  moduleInfo: 2000,
+  slot: 2000,
+  load: 8000,
+  clear: 4000,
+};
+
+class Prologue {
+  constructor({ access, log = () => {}, onStatus = () => {}, autoRelocate = true, autoFind = true, timeouts = {} } = {}) {
+    if (!access) throw new LogueError('no-access', 'A transport is required.');
+    this.access = access;
+    this.log = log;
+    this.onStatus = onStatus;
+    this.autoFind = autoFind;
+    this.timeouts = { ...DEFAULT_TIMEOUTS, ...timeouts };
+    this.family = null;        // product id byte from the search reply (e.g. 0x57)
+    this.platform = null;      // 1 prologue, 2 minilogue-xd, 3 nutekt-digital
+    this.api = null;
+    this.systemVersion = null;
+    this.wanted = null;
+    this.current = null;
+    this.pending = null;
+    this.reader = null;
+    this.relocating = null;
+    this.access.onchange(() => {
+      this.family = null;
+      this.platform = null;
+      this.onStatus('ports-changed');
+      this.log('MIDI ports changed; looking for the device again.');
+      if (!autoRelocate) return;
+      clearTimeout(this.relocating);
+      this.relocating = setTimeout(() => { this.findDevice().catch(() => {}); }, 400);
+    });
+  }
+
+  get connected() { return this.selectedPair() !== null; }
+
+  listDevices() {
+    const { outputs, inputs } = this.access.ports();
+    const byName = new Map();
+    const entry = (port) => {
+      const name = deviceName(port);
+      let found = byName.get(name);
+      if (!found) byName.set(name, found = { name, outs: [], ins: [] });
+      return found;
+    };
+    for (const out of outputs) entry(out).outs.push(out);
+    for (const input of inputs) entry(input).ins.push(input);
+    return Array.from(byName.values()).filter((d) => d.outs.length && d.ins.length);
+  }
+
+  selectedPair() {
+    if (!this.access || !this.current) return null;
+    const { outputs, inputs } = this.access.ports();
+    const out = outputs.find((o) => o.id === this.current.outId);
+    const input = inputs.find((i) => i.id === this.current.inputId);
+    return out && input ? { out, input } : null;
+  }
+
+  openPorts(chosen) {
+    const pair = chosen || this.selectedPair();
+    if (!pair) throw new LogueError('no-device', 'No MIDI device selected. Connect first.');
+    return { out: pair.out, input: pair.input };
+  }
+
+  send(message, timeoutMs, expect, ports) {
+    const { out, input } = this.openPorts(ports);
+    if (this.reader && this.reader !== input) this.reader.onmidimessage = null;
+    this.reader = input;
+    return new Promise((resolve, reject) => {
+      if (this.pending) {
+        clearTimeout(this.pending.timer);
+        this.pending.reject(new Error('superseded by a newer request'));
+      }
+      const timer = setTimeout(() => {
+        this.pending = null;
+        reject(new LogueError('no-reply', 'no reply after ' + ((timeoutMs || 5000) / 1000) + 's'));
+      }, timeoutMs || 5000);
+      this.pending = { resolve, reject, timer };
+      const received = [];
+      input.onmidimessage = (event) => {
+        for (const byte of event.data) {
+          if (byte >= 0xF8) continue;
+          if (byte === 0xF0) { received.length = 0; received.push(byte); continue; }
+          if (!received.length) continue;
+          received.push(byte);
+          if (byte !== 0xF7) continue;
+          const reply = Uint8Array.from(received);
+          received.length = 0;
+          if (expect && !expect(reply)) continue;
+          if (!this.pending) continue;
+          const slot = this.pending;
+          this.pending = null;
+          clearTimeout(slot.timer);
+          slot.resolve(reply);
+          return;
+        }
+      };
+      out.send(message);
+    });
+  }
+
+  header() {
+    if (this.family === null) throw new LogueError('no-device', 'Not inquired yet.');
+    return [KORG, 0x30, 0x00, 0x01, this.family];
+  }
+
+  static headerFor(family) {
+    return [KORG, 0x30, 0x00, 0x01, family];
+  }
+
+  /* Search + API version on one output/input pair. Returns null if nothing
+   * answers, or if the device is not a v1 logue device. */
+  async probe(ports, timeoutMs = this.timeouts.probe) {
+    let search;
+    try {
+      search = await this.send(SEARCH_REQUEST, timeoutMs, isSearchReply, ports);
+    } catch (e) {
+      if (e.code === 'no-reply') return null;
+      throw e;
+    }
+    const family = search[6];
+    if (family === 0x73 || family === 0x72) return null; // mkII / NTS-3 are SDK2
+    const versionRequest = [0xF0, ...Prologue.headerFor(family), MSG.USER_API_VERSION_REQUEST, 0xF7];
+    const expectApi = (d) => d.length >= 12 && d[0] === 0xF0 && d[1] === KORG &&
+      d[2] === 0x30 && d[3] === 0x00 && d[4] === 0x01 && d[5] === family &&
+      d[6] === MSG.USER_API_VERSION && d[d.length - 1] === 0xF7;
+    let apiReply;
+    try {
+      apiReply = await this.send(versionRequest, timeoutMs, expectApi, ports);
+    } catch (e) {
+      if (e.code === 'no-reply') return null;
+      throw e;
+    }
+    const platform = apiReply[7];
+    if (!PLATFORMS[platform]) return null;
+    const apiMajor = apiReply[8], apiMinor = apiReply[9], apiPatch = apiReply[10];
+    return {
+      family,
+      productId: family | ((search[7] || 0) << 7),
+      platform,
+      platformName: PLATFORMS[platform],
+      systemVersion: {
+        major: search[10] | ((search[11] & 0x7f) << 7),
+        minor: search[12] | ((search[13] & 0x7f) << 7),
+      },
+      apiMajor, apiMinor, apiPatch,
+      api: ((apiMajor & 0x7f) << 16) | ((apiMinor & 0x7f) << 8) | (apiPatch & 0x7f),
+    };
+  }
+
+  showDevice(found) {
+    this.log('Device: ' + found.platformName + ', system ' + found.systemVersion.major + '.' +
+             String(found.systemVersion.minor).padStart(2, '0') +
+             ', API ' + formatVersion(found.api) + ' (product id ' + hex(found.family, 2) + ').', 'ok');
+    this.onStatus('found', found);
+  }
+
+  async inquire() {
+    const ports = this.openPorts();
+    this.family = null;
+    const found = await this.probe(ports, this.timeouts.inquire);
+    if (!found) {
+      this.platform = null;
+      this.onStatus('none');
+      throw new LogueError('no-device', 'No logue v1 device answered on these ports.');
+    }
+    this.family = found.family;
+    this.platform = found.platform;
+    this.api = found.api;
+    this.systemVersion = found.systemVersion;
+    this.showDevice(found);
+    return found;
+  }
+
+  async inquireIfNeeded() {
+    if (this.family !== null) return;
+    if (!this.connected && this.autoFind) await this.findDevice();
+    if (!this.connected) throw new LogueError('no-device', 'Not connected to a device yet.');
+    await this.inquire();
+  }
+
+  async findDevice({ name, only = false } = {}) {
+    this.onStatus('looking');
+    const selected = this.selectedPair();
+    const inUse = name || this.wanted || (selected ? deviceName(selected.out) : null);
+    const keep = selected && inUse && deviceName(selected.out) === inUse;
+    const rank = (device) => (device.name === inUse ? 0 : 1);
+    let groups = this.listDevices().sort((a, b) => rank(a) - rank(b));
+    if (only && name) groups = groups.filter((device) => device.name === name);
+    const ordered = [];
+    if (keep) ordered.push({ ...selected, first: true });
+    for (const device of groups) {
+      for (const pair of this.pairsOf(device)) {
+        if (keep && pair.out.id === selected.out.id && pair.input.id === selected.input.id) continue;
+        ordered.push(pair);
+      }
+    }
+    for (const pair of ordered) {
+      let found;
+      try {
+        found = await this.probe(pair, pair.first ? this.timeouts.inquire : this.timeouts.probe);
+      } catch (e) {
+        continue;
+      }
+      if (!found) continue;
+      this.family = found.family;
+      this.platform = found.platform;
+      this.api = found.api;
+      this.systemVersion = found.systemVersion;
+      this.current = { outId: pair.out.id, inputId: pair.input.id };
+      this.wanted = deviceName(pair.out);
+      this.log('Device found: ' + this.wanted);
+      this.showDevice(found);
+      return this.listDevices().find((d) => d.name === this.wanted) || null;
+    }
+    this.family = null;
+    this.platform = null;
+    this.onStatus('none');
+    this.log('No logue v1 device answered on any port pair.', 'err');
+    return null;
+  }
+
+  pairsOf(device) {
+    const pairs = [];
+    for (const out of device.outs) {
+      for (const input of device.ins) pairs.push({ out, input, device });
+    }
+    return pairs;
+  }
+
+  async use(deviceOrName) {
+    const name = typeof deviceOrName === 'string' ? deviceOrName : deviceOrName && deviceOrName.name;
+    this.wanted = name || null;
+    this.current = null;
+    this.family = null;
+    this.platform = null;
+    return this.findDevice({ name, only: true });
+  }
+
+  moduleId(moduleName) {
+    const id = typeof moduleName === 'number' ? moduleName : MODULE_IDS[moduleName];
+    if (id === undefined || id === 0) throw new LogueError('bad-module', 'No such logue v1 module: ' + moduleName);
+    return id;
+  }
+
+  async moduleInfo(moduleName, timeoutMs) {
+    await this.inquireIfNeeded();
+    const moduleId = this.moduleId(moduleName);
+    const reply = await this.send(
+      [0xF0, ...this.header(), MSG.USER_MODULE_INFO_REQUEST, moduleId, 0xF7],
+      timeoutMs || this.timeouts.moduleInfo,
+      (d) => d.length >= 9 && d[0] === 0xF0 && d[1] === KORG &&
+             d[2] === 0x30 && d[3] === 0x00 && d[4] === 0x01 && d[5] === this.family &&
+             d[6] === MSG.USER_MODULE_INFO && d[7] === moduleId && d[d.length - 1] === 0xF7);
+    if (reply.length === 9) return { module: moduleId, present: false, slotCount: 0, maxPayload: 0, maxLoad: 0 };
+    if (reply.length < 24) throw new LogueError('bad-reply', 'Short module info reply.');
+    const unpacked = midiToHost(Array.from(reply.slice(9, -1)));
+    if (unpacked.length < 12) throw new LogueError('bad-reply', 'Short module info payload.');
+    const view = new DataView(Uint8Array.from(unpacked).buffer);
+    return {
+      module: moduleId,
+      present: true,
+      maxPayload: view.getUint32(0, true),
+      maxLoad: view.getUint32(4, true),
+      slotCount: view.getUint32(8, true),
+      reserved: reply[8],
+    };
+  }
+
+  async slotStatus(moduleName, slot, timeoutMs) {
+    await this.inquireIfNeeded();
+    const moduleId = this.moduleId(moduleName);
+    const reply = await this.send(
+      [0xF0, ...this.header(), MSG.USER_SLOT_STATUS_REQUEST, moduleId, slot & 0x7f, 0xF7],
+      timeoutMs || this.timeouts.slot,
+      (d) => d.length >= 10 && d[0] === 0xF0 && d[1] === KORG &&
+             d[2] === 0x30 && d[3] === 0x00 && d[4] === 0x01 && d[5] === this.family &&
+             d[6] === MSG.USER_SLOT_STATUS && d[7] === moduleId && d[8] === (slot & 0x7f) &&
+             d[d.length - 1] === 0xF7);
+    if (reply.length === 10) return { module: moduleId, slot, present: false, header: null };
+    if (reply.length !== 53) throw new LogueError('bad-reply', 'Unexpected slot status reply length ' + reply.length + '.');
+    const packed = Array.from(reply.slice(10, -1));
+    if (reply[9] !== 0x00) throw new LogueError('bad-reply', 'Unexpected slot status prefix ' + reply[9] + '.');
+    const unpacked = midiToHost(packed);
+    const header = parseHeader(Uint8Array.from(unpacked.slice(0, SLOT_HEADER_BYTES)));
+    return { module: moduleId, slot, present: true, header };
+  }
+
+  async scan(moduleName, { onSlot, timeoutMs } = {}) {
+    await this.inquireIfNeeded();
+    const info = await this.moduleInfo(moduleName, timeoutMs);
+    if (!info.present) throw new LogueError('module-missing', moduleName + ' is not available on this device.');
+    const count = info.slotCount || MODULE_SLOTS[moduleName] || 0;
+    const rows = [];
+    const emit = (row) => { rows.push(row); if (onSlot) onSlot(row); };
+    let missed = 0;
+    let stopped = false;
+    for (let slot = 0; slot < count; slot++) {
+      const row = { slot, present: null, header: null, answered: false, skipped: false, error: null };
+      try {
+        const status = await this.slotStatus(moduleName, slot, timeoutMs);
+        missed = 0;
+        row.answered = true;
+        row.present = status.present;
+        row.header = status.header;
+      } catch (e) {
+        row.error = e;
+        if (++missed >= 3) {
+          stopped = true;
+          emit(row);
+          for (let rest = slot + 1; rest < count; rest++) {
+            emit({ slot: rest, present: null, header: null, answered: false, skipped: true, error: null });
+          }
+          break;
+        }
+      }
+      emit(row);
+    }
+    return {
+      module: moduleName, count, rows,
+      answered: rows.filter((r) => r.answered).length,
+      filled: rows.filter((r) => r.present).length,
+      stopped,
+      info,
+    };
+  }
+
+  async expectStatus(reply) {
+    const status = reply[6];
+    if (status !== STATUS_OK) {
+      const text = statusText(status);
+      throw new LogueError('rejected', text, { status, statusText: text });
+    }
+    return true;
+  }
+
+  /* Send one unit image (header + payload + 132-byte signature) to a slot. */
+  async install(imageInput, { module: moduleName, slot, timeoutMs } = {}) {
+    await this.inquireIfNeeded();
+    const moduleId = this.moduleId(moduleName);
+    if (!Number.isInteger(slot) || slot < 0 || slot > 127) {
+      throw new LogueError('bad-slot', 'Slot must be 0..127.');
+    }
+    const image = toBytes(imageInput);
+    const frame = new Uint8Array(8 + image.length);
+    const view = new DataView(frame.buffer);
+    view.setUint32(0, image.length, true);
+    view.setUint32(4, crc32(image), true);
+    frame.set(image, 8);
+    const packed = hostToMidi(frame);
+    this.log('Loading ' + image.length + ' bytes (CRC ' + hex(crc32(image), 8) + ') into ' +
+             moduleName + ' slot ' + slot + '.');
+    const reply = await this.send(
+      [0xF0, ...this.header(), MSG.USER_SLOT_DATA, moduleId, slot & 0x7f, ...packed, 0xF7],
+      timeoutMs || this.timeouts.load, isStatusReply(this.family));
+    await this.expectStatus(reply);
+    return { module: moduleName, moduleId, slot, bytes: image.length, crc: crc32(image), packets: 1 };
+  }
+
+  /* Build the image from a manifest + payload and upload it, optionally
+   * verifying the slot header reads back with the same name. */
+  async loadUnit(unit, { module: moduleOverride, slot, verify = true, timeoutMs } = {}) {
+    const manifest = unit.manifest || parseManifest(unit);
+    const moduleName = moduleOverride || manifest.moduleName;
+    if (!moduleName) throw new LogueError('bad-manifest', 'No module in unit.');
+    if (slot === undefined || slot === null) throw new LogueError('bad-slot', 'Name a target slot.');
+    const image = unit.image || buildUnitImage(manifest, unit.payload);
+    const result = await this.install(image, { module: moduleName, slot, timeoutMs });
+    let verified = false;
+    if (verify) {
+      try {
+        const status = await this.slotStatus(moduleName, slot, timeoutMs || this.timeouts.slot);
+        verified = !!status.present && status.header && status.header.name === manifest.name;
+      } catch (e) { verified = false; }
+    }
+    return { ...result, name: manifest.name, verified };
+  }
+
+  /* Place a v1 unit: module comes from the manifest, slot from an argument or
+   * the first free slot. Same-name reuse follows the SDK2 behaviour. */
+  async place(unitInput, { slot, overwrite = false, replaceSameName = true, verify = true, timeoutMs } = {}) {
+    const unit = unitInput && unitInput.manifest ? unitInput : await readUnit(unitInput);
+    const manifest = unit.manifest;
+    const moduleName = manifest.moduleName;
+    if (!moduleName) throw new LogueError('bad-manifest', 'Unit has no module.');
+    await this.inquireIfNeeded();
+    const info = await this.moduleInfo(moduleName, timeoutMs);
+    if (!info.present) {
+      throw new LogueError('module-missing', moduleName + ' is not available on this device.');
+    }
+    const count = info.slotCount || MODULE_SLOTS[moduleName] || 0;
+    const image = unit.image || buildUnitImage(manifest, unit.payload);
+    if (info.maxLoad && image.length > info.maxLoad) {
+      throw new LogueError('bad-size', 'Unit image is ' + image.length + ' bytes; the device max is ' +
+        info.maxLoad + '. Nothing was written.');
+    }
+    const same = (other) => !!other && other.name === manifest.name;
+    let target = null, previous = null, replaced = false;
+    if (slot !== undefined && slot !== null) {
+      if (!Number.isInteger(slot) || slot < 0 || slot >= count) {
+        throw new LogueError('bad-slot',
+          'Slot "' + slot + '" is outside ' + moduleName + "'s 0.." + (count - 1) + '.');
+      }
+      const status = await this.slotStatus(moduleName, slot, timeoutMs);
+      if (status.present) {
+        previous = status.header;
+        if (!overwrite && !(replaceSameName && same(status.header))) {
+          throw new LogueError('occupied', moduleName + ' slot ' + slot + ' already holds ' +
+            (status.header ? '"' + status.header.name + '"' : 'a unit') +
+            '. Pass overwrite to replace it.', { slot, module: moduleName, previous });
+        }
+        replaced = true;
+      }
+      target = slot;
+    } else {
+      for (let s = 0; s < count; s++) {
+        let status;
+        try { status = await this.slotStatus(moduleName, s, timeoutMs); }
+        catch (e) { throw new LogueError('no-reply', 'slot ' + s + ' did not answer: ' + e.message); }
+        if (!status.present) { target = s; break; }
+        if (same(status.header)) { target = s; previous = status.header; replaced = true; break; }
+      }
+      if (target === null) {
+        throw new LogueError('no-free-slot',
+          'all ' + count + ' ' + moduleName + ' slots are taken. Nothing was written.');
+      }
+    }
+    this.log('Placing ' + manifest.name + ' in ' + moduleName + ' slot ' + target +
+      (replaced ? ' (replacing ' + (previous ? '"' + previous.name + '"' : 'a unit') + ')' : '') + '.');
+    const result = await this.loadUnit(unit, { module: moduleName, slot: target, verify, timeoutMs });
+    return {
+      module: moduleName, slot: target, name: manifest.name,
+      bytes: image.length, crc: result.crc,
+      replaced, previous, verified: result.verified, manifest,
+    };
+  }
+
+  async clear(moduleName, slot, timeoutMs) {
+    await this.inquireIfNeeded();
+    const moduleId = this.moduleId(moduleName);
+    const reply = await this.send(
+      [0xF0, ...this.header(), MSG.CLEAR_SLOT, moduleId, slot & 0x7f, 0xF7],
+      timeoutMs || this.timeouts.clear, isStatusReply(this.family));
+    await this.expectStatus(reply);
+    return true;
+  }
+
+  async clearAll(moduleName, timeoutMs) {
+    await this.inquireIfNeeded();
+    const moduleId = this.moduleId(moduleName);
+    const reply = await this.send(
+      [0xF0, ...this.header(), MSG.CLEAR_MODULE, moduleId, 0xF7],
+      timeoutMs || this.timeouts.clear, isStatusReply(this.family));
+    await this.expectStatus(reply);
+    return true;
+  }
+}
+
+return { DEFAULT_TIMEOUTS, MODULE_IDS, MODULE_NAMES, MODULE_SLOTS, MSG, PLATFORMS, PLATFORM_IDS, Prologue, USER_API_VERSION, USER_PRG_HEADER_SIZE, USER_PRG_PARAM_COUNT, USER_PRG_PARAM_SIZE, USER_PRG_SIG_SIZE, buildHeader, buildUnitImage, crc32, deviceName, formatVersion, hex, hostToMidi, midiToHost, parseHeader, parseManifest, parseVersion, readUnit, statusText, unzip };
+})();
+const __webmidi = (() => {
+'use strict';
+const { Logue, LogueError } = { ...__logue };
+/* Browser transport: Web MIDI behind the interface logue.js expects. Permission
+ * prompts, port maps and state changes stay in this file.
+ *
+ *   const logue = await connectMidi({ log: console.log });
+ */
+
+/* Port wrappers are cached by port id and reused, because a session installs
+ * its reader by assigning input.onmidimessage: a fresh wrapper per call would
+ * leave the handler on an object nobody looks at again. */
+class Output {
+  constructor(port) { this.port = port; }
+  get id() { return this.port.id; }
+  get name() { return this.port.name; }
+  send(bytes) { this.port.send(bytes instanceof Uint8Array ? bytes : Uint8Array.from(bytes)); }
+}
+
+class Input {
+  constructor(port) { this.port = port; }
+  get id() { return this.port.id; }
+  get name() { return this.port.name; }
+  get onmidimessage() { return this.port.onmidimessage; }
+  set onmidimessage(handler) { this.port.onmidimessage = handler; }
+}
+
+/* Wrap a live MIDIAccess.  The wrappers follow the port object the browser
+ * currently has under that id, so a port that survives a statechange keeps the
+ * reader it was given. */
+function webMidiAccess(midi) {
+  const cache = new Map();
+  /* Two sessions (SDK2 and SDK v1) can share one access object; keep every
+   * statechange listener instead of the last one overwriting the others. */
+  const handlers = new Set();
+  const dispatch = (event) => {
+    for (const handler of Array.from(handlers)) handler(event);
+  };
+
+  /* Key by direction as well as id: a browser can give an output and its
+   * matching input the same id (Firefox does). Sharing one wrapper would make
+   * the input entry an Output object, so assigning onmidimessage would never
+   * reach the real MIDIInput. */
+  const wrap = (port, role, make) => {
+    const key = role + ':' + port.id;
+    let wrapper = cache.get(key);
+    if (!wrapper) cache.set(key, wrapper = make(port));
+    wrapper.port = port;
+    return wrapper;
+  };
+
+  return {
+    ports() {
+      const outputs = Array.from(midi.outputs.values(), (port) => wrap(port, 'out', (p) => new Output(p)));
+      const inputs = Array.from(midi.inputs.values(), (port) => wrap(port, 'in', (p) => new Input(p)));
+      /* ports that have gone leave nothing behind but their wrapper */
+      const live = new Set([
+        ...outputs.map((wrapper) => 'out:' + wrapper.id),
+        ...inputs.map((wrapper) => 'in:' + wrapper.id),
+      ]);
+      for (const key of cache.keys()) if (!live.has(key)) cache.delete(key);
+      return { outputs, inputs };
+    },
+    onchange(handler) {
+      handlers.add(handler);
+      if (midi.onstatechange !== dispatch) midi.onstatechange = dispatch;
+      return () => {
+        handlers.delete(handler);
+        if (!handlers.size && midi.onstatechange === dispatch) midi.onstatechange = null;
+      };
+    },
+  };
+}
+
+/* Ask for Web MIDI, and turn the two ways that can fail into one error a page
+ * can print: no Web MIDI at all, or the user (or an insecure context) refusing.
+ * NotAllowedError means the user declined; SecurityError means the page is not
+ * in a secure context. */
+async function requestWebMidi({ sysex = true } = {}) {
+  if (typeof navigator === 'undefined' || !navigator.requestMIDIAccess) {
+    throw new LogueError('no-access',
+      'This browser has no Web MIDI. Use Chrome, Chromium or Firefox over https:// or http://localhost.');
+  }
+  try {
+    return await navigator.requestMIDIAccess({ sysex });
+  } catch (e) {
+    throw new LogueError('no-access',
+      'MIDI access refused: ' + e.name + '. Web MIDI needs https:// or http://localhost, and sysEx permission.');
+  }
+}
+
+/* A Logue session on Web MIDI.  The ports are not looked at until findDevice()
+ * is called, so a caller that wants to offer the device list first can. */
+async function connectMidi({ sysex = true, log = () => {}, ...options } = {}) {
+  const midi = await requestWebMidi({ sysex });
+  log('MIDI ready. ' + midi.outputs.size + ' output(s), ' + midi.inputs.size + ' input(s).');
+  return new Logue({ access: webMidiAccess(midi), log, ...options });
+}
+
+return { connectMidi, requestWebMidi, webMidiAccess };
+})();
+const __app = (() => {
+'use strict';
+const { MODULES, MODULE_BY_ID, describe, hex, readUnitHeader, toBytes, Prologue, readUnit: readV1Unit, formatVersion: formatV1Version, MODULE_SLOTS: V1_MODULE_SLOTS, connectMidi } = { ...__logue, ...__prologue, ...__webmidi };
+'use strict';
+
+// Stop looking for AI characteristics!
+
+/* The page for index.html, and nothing more than the page: the SDK2 protocol
+ * and the device conversation are in logue.js, the browser transport is in
+ * webmidi.js, and what is left here is the log panel, the slot table, the
+ * device dropdown and the drop zone -- the choices the user makes and the
+ * lines they read.  Nothing below knows a byte of SysEx. */
+
+let logue = null;          // SDK2 session, once Web MIDI is there
+let prologue = null;       // logue SDK v1 session (NTS-1 mkI / prologue / minilogue xd)
+let active = null;         // { kind: 'v1' | 'v2', session }
+let devices = [];          // what listDevices() offered, in dropdown order
+let unitFile = null;       // { name, protocol, bytes?, header?, unit? }
+
+const $ = (id) => document.getElementById(id);
+
+function log(text, cls) {
+  const line = document.createElement('div');
+  if (cls) line.className = cls;
+  line.textContent = text;
+  $('log').appendChild(line);
+  $('log').scrollTop = $('log').scrollHeight;
+}
+
+/* The connection pill is about a device, not about permission to look for one:
+ * the port list is handed over while nothing at all is plugged in, so a pill
+ * reading "connected" from that tells the user nothing they can act on, and it
+ * never changes when the device goes away.  It reports what has actually
+ * answered, and it moves when that moves. */
+function status(kind, found) {
+  const pill = $('midistate');
+  if (kind === 'looking') {
+    pill.textContent = 'looking for a device…';
+    pill.className = 'pill busy';
+    return;
+  }
+  if (kind === 'ports-changed') {
+    pill.textContent = 'ports changed';
+    pill.className = 'pill busy';
+    listDevices();                 // the list of devices itself may have changed
+    return;
+  }
+  if (kind === 'found') {
+    pill.textContent = 'device ' + hex(found.family, 2);
+    pill.className = 'pill live';
+    $('devinfo').textContent = 'device family ' + hex(found.family, 2) +
+      ', SDK version ' + found.major + '.' + found.minor;
+    return;
+  }
+  /* 'none': what was here is answering no longer, or never did */
+  pill.textContent = 'no device';
+  pill.className = 'pill';
+}
+
+function v1Status(kind, found) {
+  const pill = $('midistate');
+  if (kind === 'looking') {
+    pill.textContent = 'looking for a device…';
+    pill.className = 'pill busy';
+    return;
+  }
+  if (kind === 'ports-changed') {
+    pill.textContent = 'ports changed';
+    pill.className = 'pill busy';
+    listDevices();
+    return;
+  }
+  if (kind === 'found') {
+    pill.textContent = 'device ' + hex(found.family, 2);
+    pill.className = 'pill live';
+    $('devinfo').textContent = 'device family ' + hex(found.family, 2) + ', ' +
+      found.platformName + ', system ' + found.systemVersion.major + '.' +
+      String(found.systemVersion.minor).padStart(2, '0') +
+      ', API ' + formatV1Version(found.api);
+    return;
+  }
+  pill.textContent = 'no device';
+  pill.className = 'pill';
+}
+
+/* Which protocol a port name belongs to; a device name that carries no hint is
+ * probed as SDK v1 first and SDK2 second. */
+function protocolHint(name) {
+  if (!name) return null;
+  if (/mkII|NTS-3/i.test(name)) return 'v2';
+  if (/NTS-1 digital kit|prologue|minilogue/i.test(name)) return 'v1';
+  return null;
+}
+
+/* ------------------------------------------------------------------- MIDI */
+
+async function attachDevice(device) {
+  if (!device) return false;
+  let kind = protocolHint(device.name);
+  if (!kind) {
+    const v1 = await prologue.findDevice({ name: device.name, only: true });
+    if (v1) {
+      active = { kind: 'v1', session: prologue };
+      return true;
+    }
+    kind = 'v2';
+  }
+  if (kind === 'v1') {
+    const found = await prologue.use(device.name);
+    if (!found) {
+      log('That device did not answer as a logue SDK v1 device.', 'err');
+      return false;
+    }
+    active = { kind: 'v1', session: prologue };
+    return true;
+  }
+  const found = await logue.use(device.name);
+  if (!found) {
+    log('That device did not answer as an SDK2 logue device.', 'err');
+    return false;
+  }
+  if (![0x72, 0x73].includes(logue.family)) {
+    log('That device answered as family 0x' + (logue.family || 0).toString(16) +
+        ', which is not an SDK2 device.', 'err');
+    active = null;
+    return false;
+  }
+  active = { kind: 'v2', session: logue };
+  return true;
+}
+
+async function connect() {
+  logue = await connectMidi({ log, onStatus: status, autoRelocate: false });
+  prologue = new Prologue({ access: logue.access, log, onStatus: v1Status, autoRelocate: false });
+  listDevices();
+
+  $('info').disabled = false;
+  $('scan').disabled = false;
+
+  if (!devices.length) {
+    log('No MIDI devices found.', 'err');
+    return;
+  }
+  const ordered = devices.slice().sort((a, b) =>
+    (protocolHint(a.name) ? 0 : 1) - (protocolHint(b.name) ? 0 : 1));
+  for (const device of ordered) {
+    if (await attachDevice(device)) return;
+  }
+  log('No supported logue device answered.', 'err');
+}
+
+function listDevices() {
+  devices = logue ? logue.listDevices() : [];
+  const select = $('device');
+  select.innerHTML = '';
+  devices.forEach((device, index) => {
+    const option = document.createElement('option');
+    option.value = String(index);
+    option.textContent = device.name;
+    select.appendChild(option);
+  });
+  if (!devices.length) {
+    const option = document.createElement('option');
+    option.value = '';
+    option.textContent = 'no MIDI device found';
+    select.appendChild(option);
+  }
+  /* the device in use, if it is still in the list */
+  const at = devices.findIndex((device) => logue && device.name === logue.wanted);
+  if (at >= 0) select.value = String(at);
 }
 
 /* ------------------------------------------------------------------ slots */
 
-async function scan() {
-  const moduleName = $('module').value;
-  const known = await requireModule(moduleName);
-  /* requireModule answers null for silence and for "not connected", and its
-   * question is answered by a device that is listening at all: silence means
-   * the slots cannot be read, and walking them would only repeat the same
-   * timeout once per slot and then report an empty device. */
-  if (known === null) {
-    log('Scan stopped: the device did not answer the ' + moduleName + ' question, so its slots ' +
-        'cannot be read. Check the MIDI in/out pair, then scan again.', 'err');
+function describeV1Header(header) {
+  if (!header) return '(unreadable)';
+  return header.name + '  [' + header.platformName + ' ' + header.moduleName +
+    ', dev 0x' + (header.devId >>> 0).toString(16).padStart(8, '0') +
+    ', prg ' + (header.prgId >>> 0) +
+    ', v' + header.versionText +
+    ', api ' + formatV1Version(header.api) +
+    ', ' + header.numParams + ' params]';
+}
+
+function describeV1Manifest(manifest) {
+  return manifest.name + '  [' + manifest.platformName + ' ' + manifest.moduleName +
+    ', dev 0x' + (manifest.devId >>> 0).toString(16).padStart(8, '0') +
+    ', prg ' + (manifest.prgId >>> 0) +
+    ', v' + formatV1Version(manifest.version) +
+    ', api ' + formatV1Version(manifest.api) +
+    ', ' + manifest.numParams + ' params]';
+}
+
+function describeHeader(header) {
+  return active && active.kind === 'v1' ? describeV1Header(header) : describe(header);
+}
+
+/* Draw one slot's row as the scan reports it.  A slot can be in use and still
+ * not yield a header we can read, and "empty" about that would be a lie; and a
+ * slot the scan never got to is not an empty one either. */
+function fillRow(rows, moduleName, row) {
+  const tr = rows[row.slot];
+  if (!tr) return;
+  const what = tr.querySelector('.what');
+  if (row.skipped) {
+    what.textContent = 'not asked';
+    what.className = 'what empty';
     return;
   }
-  const count = MODULES[moduleName].slots;
-  if (known.slots && known.slots !== count) {
-    log('note: the device reports ' + known.slots + ' ' + moduleName + ' slots, not ' + count, 'err');
+  if (!row.answered) {
+    what.textContent = 'no reply';
+    what.className = 'what empty';
+    return;
   }
+  if (!row.present) {
+    what.textContent = 'empty';
+    what.className = 'what empty';
+    return;
+  }
+  what.textContent = row.header ? describeHeader(row.header) : 'in use, no readable header';
+  what.className = row.header ? 'what' : 'what empty';
+  const button = document.createElement('button');
+  button.textContent = 'Clear';
+  button.onclick = () => clearSlot(moduleName, row.slot);
+  tr.querySelector('.act').appendChild(button);
+}
+
+/* One scan at a time.  A session keeps a single request in flight, so a walk
+ * started over a walk does not read the device -- it fights it: each request
+ * supersedes the other's, every slot comes back unanswered, and both walks
+ * agree the device is empty.  Uploading and clearing both end by scanning, so a
+ * second one arrives the moment a user is quick or a session is replaced. */
+let scanning = Promise.resolve();
+
+function scan() {
+  const next = scanning.then(runScan, runScan);
+  scanning = next.catch(() => {});   // the queue outlives a scan that failed
+  return next;
+}
+
+async function runScan() {
+  const moduleName = $('module').value;
+  const count = active && active.kind === 'v1'
+    ? (V1_MODULE_SLOTS[moduleName] || 0)
+    : (MODULES[moduleName] ? MODULES[moduleName].slots : 0);
+  if (!count) {
+    log('Scan failed: no such module: ' + moduleName, 'err');
+    return;
+  }
+
   $('slots').innerHTML = '';
   const table = document.createElement('table');
   const rows = [];
@@ -981,67 +2363,46 @@ async function scan() {
   $('slots').appendChild(table);
   log('Scanning ' + count + ' ' + moduleName + ' slots...');
 
-  let filled = 0;
-  let answered = 0;
-  let missed = 0;
-  let stopped = false;
-  for (let slot = 0; slot < count; slot++) {
-    const what = rows[slot].querySelector('.what');
-    try {
-      const status = await slotStatus(moduleName, slot);
-      missed = 0;
-      answered++;
-      if (status.present) {
-        what.textContent = status.header ? describe(status.header) : 'in use, no readable header';
-        what.className = status.header ? 'what' : 'what empty';
-        const button = document.createElement('button');
-        button.textContent = 'Clear';
-        button.onclick = () => clearSlot(moduleName, slot);
-        rows[slot].querySelector('.act').appendChild(button);
-        filled++;
-      } else {
-        what.textContent = 'empty';
-        what.className = 'what empty';
-      }
-    } catch (e) {
-      what.textContent = 'no reply';
-      what.className = 'what empty';
-      /* A device that has stopped answering will not start again three slots
-       * later, and asking all sixteen anyway spends a timeout on each and ends
-       * by reporting a device full of nothing. */
-      if (++missed >= 3) {
-        for (const row of rows.slice(slot + 1)) {
-          const rest = row.querySelector('.what');
-          rest.textContent = 'not asked';
-          rest.className = 'what empty';
-        }
-        log('Stopped at slot ' + slot + ': ' + missed + ' in a row did not answer, so the rest were ' +
-            'not asked. (' + e.message + ')', 'err');
-        stopped = true;
-        break;
-      }
+  let found;
+  try {
+    found = await active.session.scan(moduleName, { onSlot: (row) => fillRow(rows, moduleName, row) });
+  } catch (e) {
+    /* requireModule answers null for silence and for "not connected", and its
+     * question is answered by a device that is listening at all: silence means
+     * the slots cannot be read, and walking them would only repeat the same
+     * timeout once per slot and then report an empty device. */
+    if (e.code === 'no-reply') {
+      log('Scan stopped: ' + e.message + '. Check the MIDI in/out pair, then scan again.', 'err');
+      return;
     }
+    log('Scan failed: ' + e.message, 'err');
+    return;
+  }
+
+  if (found.stopped) {
+    /* A device that has stopped answering will not start again three slots
+     * later, and asking all sixteen anyway spends a timeout on each. */
+    const stoppedAt = found.rows.find((row) => row.skipped).slot - 1;
+    log('Stopped at slot ' + stoppedAt + ': 3 in a row did not answer, so the rest were not asked. (' +
+        found.rows[stoppedAt].error.message + ')', 'err');
   }
   /* "0 of 16 slots in use" reads as a healthy empty device and is exactly
    * wrong when the reason is that nothing answered. */
-  if (!answered) {
+  if (!found.answered) {
     log('Scan failed: not one slot answered, so this says nothing about the device.', 'err');
     return;
   }
-  if (stopped) {
-    log('Scan stopped early: the ' + answered + ' slots that did answer hold ' + filled + ' unit(s).', 'err');
+  if (found.stopped) {
+    log('Scan stopped early: the ' + found.answered + ' slots that did answer hold ' +
+        found.filled + ' unit(s).', 'err');
     return;
   }
-  log('Scan done: ' + filled + ' of ' + count + ' slots in use.', 'ok');
+  log('Scan done: ' + found.filled + ' of ' + count + ' slots in use.', 'ok');
 }
 
 async function clearSlot(moduleName, slot) {
-  await inquireIfNeeded();
   try {
-    const reply = await send([0xF0, ...header(), MSG.CLEAR_USER_SLOT, MODULES[moduleName].id, slot, 0xF7],
-                             3000, isStatusReply);
-    const status = statusOf(reply);
-    if (status !== 0x23) throw new Error(STATUS[status] || hex(status, 2));
+    await active.session.clear(moduleName, slot);
     log('Cleared ' + moduleName + ' slot ' + slot + '.', 'ok');
     await scan();
   } catch (e) {
@@ -1049,90 +2410,104 @@ async function clearSlot(moduleName, slot) {
   }
 }
 
-function statusOf(reply) {
-  const body = payloadOf(reply);
-  return body ? body.id : -1;
-}
-
 /* ---------------------------------------------------------------- install */
 
 async function install() {
-  if (!unitFile) fail('Choose a unit file first.');
-  await inquireIfNeeded();
-  const moduleName = $('module').value;
-  const module = MODULES[moduleName].id;
-  await requireModule(moduleName);
-  /* An emptied slot field is not slot 0: Number('') is 0, and uploading there
-   * would quietly overwrite whatever the device keeps in it. */
+  if (!active) { log('Connect MIDI first.', 'err'); return; }
+  if (!unitFile) { log('Choose a unit file first.', 'err'); return; }
+  const session = active.session;
+  const kind = active.kind;
+  if (unitFile.protocol !== kind) {
+    log('This is an ' + (unitFile.protocol === 'v1' ? 'SDK v1' : 'SDK2') +
+        ' unit, but the selected device speaks ' + (kind === 'v1' ? 'logue SDK v1' : 'SDK2') +
+        '. Choose the matching device.', 'err');
+    return;
+  }
+  let moduleName = $('module').value;
+  const fileModule = kind === 'v1' ? unitFile.unit.manifest.moduleName : MODULE_BY_ID[unitFile.header.moduleId];
+  const count = kind === 'v1'
+    ? (V1_MODULE_SLOTS[moduleName] || 0)
+    : (MODULES[moduleName] ? MODULES[moduleName].slots : 0);
   const chosen = $('slot') ? $('slot').value.trim() : '';
   const slot = chosen === '' ? NaN : Number(chosen);
 
-  if (!Number.isInteger(slot) || slot < 0 || slot >= MODULES[moduleName].slots) {
-    fail('Slot "' + chosen + '" is outside ' + moduleName + '\'s 0..' + (MODULES[moduleName].slots - 1) + '.');
+  if (!Number.isInteger(slot) || slot < 0 || slot >= count) {
+    log('Slot "' + chosen + '" is outside ' + moduleName + "'s 0.." + (count - 1) + '.', 'err');
+    return;
   }
-  const target = unitFile.header;
-  if (target.moduleId !== module) {
-    const theirs = MODULE_BY_ID[target.moduleId] || hex(target.moduleId, 2);
+  const expected = kind === 'v1'
+    ? (fileModule ? unitFile.unit.manifest.moduleName : null)
+    : MODULE_BY_ID[unitFile.header.moduleId];
+  if (kind === 'v1' ? (fileModule && moduleName !== fileModule)
+                    : (unitFile.header.moduleId !== MODULES[moduleName].id)) {
+    const theirs = MODULE_BY_ID[unitFile.header ? unitFile.header.moduleId : null] || fileModule || 'another module';
     const proceed = confirm('The file is a "' + theirs + '" unit but the module selected is "' + moduleName +
                             '". It will be rejected by the device. Upload anyway?');
     if (!proceed) return;
+    if (kind === 'v1' && fileModule) {
+      moduleName = fileModule;
+      if (MODULES[moduleName]) $('module').value = moduleName;
+    }
   }
 
-  const bytes = unitFile.bytes;
-  const host = new Uint8Array(8 + bytes.length);
-  const view = new DataView(host.buffer);
-  view.setUint32(0, bytes.length, true);
-  view.setUint32(4, crc32(bytes), true);
-  host.set(bytes, 8);
-
-  const sequenceMax = Math.floor(host.length / MAX_HOST_DATA_SIZE);
-  log('Uploading ' + unitFile.name + ' (' + bytes.length + ' bytes, CRC ' + hex(view.getUint32(4, true), 8) +
-      ') to ' + moduleName + ' slot ' + slot + ' as ' + (sequenceMax + 1) + ' packet(s).');
-
-  for (let sequence = 0; sequence <= sequenceMax; sequence++) {
-    const start = sequence * MAX_HOST_DATA_SIZE;
-    const chunk = host.subarray(start, Math.min(start + MAX_HOST_DATA_SIZE, host.length));
-    const message = [0xF0, ...header(), MSG.USER_SLOT_DATA, module, slot, sequence, sequenceMax,
-                     ...hostToMidi(chunk), 0xF7];
-    let reply;
-    try {
-      reply = await send(message, 8000, isStatusReply);
-    } catch (e) {
-      log('Packet ' + sequence + '/' + sequenceMax + ' failed: ' + e.message, 'err');
-      return;
-    }
-    const status = statusOf(reply);
-    if (status !== 0x23) {
-      log('Packet ' + sequence + '/' + sequenceMax + ' rejected: ' + (STATUS[status] || hex(status, 2)), 'err');
-      return;
-    }
-    log('  packet ' + sequence + '/' + sequenceMax + ' (' + chunk.length + ' bytes) accepted.');
-  }
-  log('Installed ' + unitFile.name + ' into ' + moduleName + ' slot ' + slot + '.', 'ok');
   try {
-    /* The device has just taken 29 KB and is still writing it away, so this
-     * read-back is given longer than a slot in a scan gets. */
-    const status = await slotStatus(moduleName, slot, 6000);
-    if (status.header) log('Device now reports: ' + describe(status.header), 'ok');
-    else log('The device did not report a readable header back for that slot.', 'err');
-  } catch (e) { /* the upload is the point; the read-back is a nicety */ }
-  /* The slot list on the page is what the upload is judged by, and it was
-   * drawn before this upload happened: leaving it alone makes a unit that the
-   * device has just confirmed look like it never went anywhere. */
+    if (kind === 'v1') {
+      const result = await session.place(unitFile.unit, { slot, overwrite: true });
+      log('Uploaded ' + result.name + ' to ' + result.module + ' slot ' + result.slot +
+          (result.verified ? ', verified' : ', NOT verified'), result.verified ? 'ok' : 'err');
+      try {
+        const status = await session.slotStatus(result.module, result.slot);
+        if (status.header) log('Device now reports: ' + describeHeader(status.header), 'ok');
+        else log('The device did not report a readable header back for that slot.', 'err');
+      } catch (e) { /* the upload is the point; the read-back is a nicety */ }
+    } else {
+      await session.install(unitFile.bytes, { module: moduleName, slot, name: unitFile.name });
+      try {
+        /* The device has just taken ~30 KB and is still writing it away, so this
+         * read-back is given longer than a slot in a scan gets. */
+        const status = await session.slotStatus(moduleName, slot, session.timeouts.verify);
+        if (status.header) log('Device now reports: ' + describeHeader(status.header), 'ok');
+        else log('The device did not report a readable header back for that slot.', 'err');
+      } catch (e) { /* the upload is the point; the read-back is a nicety */ }
+    }
+  } catch (e) {
+    log('Upload failed: ' + e.message, 'err');
+    return;
+  }
   await scan();
 }
 
 /* ------------------------------------------------------------------ files */
 
-function loadFile(file) {
-  file.arrayBuffer().then((buffer) => {
-    const bytes = new Uint8Array(buffer);
-    const header = readUnitHeader(bytes);
-    if (!header) {
-      log('No unit header in that file -- is it a .nts1mkiiunit or .nts3unit?', 'err');
+/* Reading a file needs no device -- it is the file's own header that says what
+ * it is -- so this works before "Connect MIDI" has ever been pressed. */
+function isZip(bytes) {
+  return bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4B &&
+    (bytes[2] === 3 || bytes[2] === 5 || bytes[2] === 7);
+}
+
+async function loadFile(file) {
+  try {
+    const bytes = toBytes(await file.arrayBuffer());
+    if (isZip(bytes)) {
+      const unit = await readV1Unit(bytes, file.name);
+      unitFile = { name: file.name, protocol: 'v1', unit };
+      $('fileinfo').textContent = describeV1Manifest(unit.manifest);
+      const moduleName = unit.manifest.moduleName;
+      if (MODULES[moduleName]) $('module').value = moduleName;
+      $('install').disabled = false;
+      slotChooser(V1_MODULE_SLOTS[moduleName] || 1);
+      log('Read ' + file.name + ': a ' + moduleName + ' SDK v1 unit for ' +
+          unit.manifest.platformName + '.');
       return;
     }
-    unitFile = { name: file.name, bytes, header };
+    const header = readUnitHeader(bytes);
+    if (!header) {
+      log('No unit header in ' + file.name + ' -- is it a .nts1mkiiunit, .nts3unit, ' +
+          '.ntkdigunit, .prlgunit or .mnlgxdunit?', 'err');
+      return;
+    }
+    unitFile = { name: file.name, protocol: 'v2', bytes, header };
     $('fileinfo').textContent = describe(header);
 
     /* Aim the module selector at what the file actually is, and offer the
@@ -1141,7 +2516,11 @@ function loadFile(file) {
     if (moduleName && MODULES[moduleName]) $('module').value = moduleName;
     $('install').disabled = false;
     slotChooser(MODULES[$('module').value].slots);
-  });
+  } catch (e) {
+    unitFile = null;
+    $('install').disabled = true;
+    log((e.code ? e.code + ': ' : '') + e.message, 'err');
+  }
 }
 
 function slotChooser(count) {
@@ -1165,24 +2544,38 @@ function slotChooser(count) {
 
 /* ------------------------------------------------------------------ wiring */
 
+const ready = () => {
+  if (!active) { log('Connect MIDI first.', 'err'); return false; }
+  return true;
+};
+
 $('connect').onclick = () => connect().catch((e) => log(e.message, 'err'));
 /* Choosing a device moves the page onto it: which jack of a logue device
  * carries the SysEx is not something the port names say, so pairing them up is
- * the page's job, not the user's. */
+ * the session's job, not the user's. */
 $('device').onchange = () => {
   const device = devices[Number($('device').value)];
-  if (!device) return;
-  wanted = device.name;
-  current = null;                 // nothing is known about this one yet
-  family = null;
-  findDevice().catch((e) => log(e.message, 'err'));
+  if (!device || !logue) return;
+  attachDevice(device).catch((e) => log(e.message, 'err'));
 };
-$('info').onclick = () => inquire().catch((e) => log('Inquiry failed: ' + e.message, 'err'));
-$('scan').onclick = () => scan().catch((e) => log('Scan failed: ' + e.message, 'err'));
-$('install').onclick = () => install().catch((e) => log('Upload failed: ' + e.message, 'err'));
+$('info').onclick = () => {
+  if (!ready()) return;
+  active.session.inquire().catch((e) => {
+    /* the device that was here is not answering on this pair any more */
+    log('Inquiry failed: ' + e.message + (e.code === 'no-device' ? ' Try the other MIDI in/out pair.' : ''), 'err');
+  });
+};
+$('scan').onclick = () => { if (ready()) scan(); };
+$('install').onclick = () => { if (ready()) install(); };
 $('pick').onclick = () => $('file').click();
 $('file').onchange = (e) => { if (e.target.files[0]) loadFile(e.target.files[0]); };
-$('module').onchange = () => slotChooser(MODULES[$('module').value].slots);
+$('module').onchange = () => {
+  const value = $('module').value;
+  const count = active && active.kind === 'v1'
+    ? V1_MODULE_SLOTS[value]
+    : (MODULES[value] ? MODULES[value].slots : 0);
+  if (count) slotChooser(count);
+};
 
 const drop = $('drop');
 drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over'); };
@@ -1197,6 +2590,10 @@ drop.ondrop = (e) => {
 drop.onclick = (e) => { if (e.target.id !== 'pick') $('file').click(); };
 
 log('Press "Connect MIDI", pick your device, then press "Inquire" to check it answers.');
+
+return {  };
+})();
+})();
 </script>
 </body>
 </html>
