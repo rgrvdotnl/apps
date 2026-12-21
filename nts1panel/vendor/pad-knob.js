@@ -279,7 +279,6 @@ class PadKnob extends HTMLElement {
                     }));
                 }
 
-                console.log(`[PadKnob] Reset CC${cc} to default: ${clampedValue}`);
             }
             e.preventDefault();
             e.stopPropagation();
